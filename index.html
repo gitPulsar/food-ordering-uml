@@ -1,0 +1,4028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food Ordering System — UML Class Diagram Studio</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE RESET (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-canvas: #ffffff;
+      --dot-color: #e2e8f0;
+      --ink-primary: #111827;
+      --ink-secondary: #374151;
+      --ink-muted: #6b7280;
+      --border-uml: #111827;
+      --border-ui: #e5e7eb;
+      --accent-blue: #2563eb;
+      --accent-indigo: #4f46e5;
+      --accent-emerald: #059669;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      --shadow-card: 0 3px 10px -2px rgba(17, 24, 39, 0.08), 0 1px 3px rgba(17, 24, 39, 0.05);
+      --shadow-card-hover: 0 10px 24px -6px rgba(17, 24, 39, 0.16), 0 4px 8px -2px rgba(17, 24, 39, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       2. TOP STICKY HEADER & TWO-ROW TOOLBAR
+       ========================================================================= */
+    .studio-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #d1d5db;
+      box-shadow: 0 1px 4px rgba(17, 24, 39, 0.05);
+    }
+
+    .header-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .header-row-1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: #111827;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: #111827;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    /* Prominent 2-Version Segmented Tab Switcher */
+    .version-switcher {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .version-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #334155;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .version-tab:hover {
+      background: rgba(255, 255, 255, 0.75);
+      color: #0f172a;
+    }
+
+    .version-tab.is-active {
+      background: #111827;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.22);
+    }
+
+    .version-pill-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.09);
+      color: #334155;
+    }
+
+    .version-tab.is-active .version-pill-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    /* Row 2: Compact Controls Bar */
+    .header-row-2 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .filter-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      padding: 0 7px;
+    }
+
+    .filter-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .filter-btn.mono-btn {
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+
+    .filter-btn:hover {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .filter-btn.is-active {
+      background: #111827;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.2);
+    }
+
+    .filter-btn[data-filter-btn="chain"].is-active {
+      background: #4338ca;
+      color: #ffffff;
+    }
+
+    .match-badge {
+      display: none;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+      margin-left: 4px;
+    }
+
+    .match-badge.is-visible {
+      display: inline-block;
+    }
+
+    .tools-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1f2937;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.14s ease;
+    }
+
+    .tool-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .tool-btn-primary {
+      background: #111827;
+      border-color: #111827;
+      color: #ffffff;
+    }
+
+    .tool-btn-primary:hover {
+      background: #1f2937;
+      border-color: #1f2937;
+    }
+
+    .tool-btn-viva {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .tool-btn-viva:hover {
+      background: #dbeafe;
+      border-color: #60a5fa;
+    }
+
+    .style-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4f46e5;
+      box-shadow: 0 0 0 2px #e0e7ff;
+    }
+
+    .zoom-control {
+      display: inline-flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .zoom-control button {
+      border: none;
+      background: transparent;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      transition: background 0.14s ease;
+    }
+
+    .zoom-control button:hover {
+      background: #f1f5f9;
+    }
+
+    .zoom-readout {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-left: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      min-width: 48px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .zoom-reset {
+      border-left: 1px solid #e2e8f0 !important;
+      font-weight: 600 !important;
+      font-size: 11.5px !important;
+      color: #475569 !important;
+    }
+
+    /* =========================================================================
+       3. DIAGRAM VIEWPORT & CRISP TEXTBOOK CANVAS
+       ========================================================================= */
+    .diagram-viewport {
+      flex: 1;
+      width: 100%;
+      overflow: auto;
+      padding: 24px 28px 40px;
+      background-color: #f8fafc;
+    }
+
+    .zoom-spacer {
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    .zoom-wrapper {
+      transform-origin: top center;
+      transition: transform 0.14s ease-out;
+    }
+
+    .diagram-canvas {
+      position: relative;
+      background-color: #ffffff;
+      background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      box-shadow: 0 4px 24px rgba(17, 24, 39, 0.06);
+      padding: 32px 34px 36px;
+      user-select: none;
+    }
+
+    .diagram-canvas.mode-v1 {
+      width: 1620px;
+    }
+
+    .diagram-canvas.mode-v2 {
+      width: 1380px;
+    }
+
+    .uml-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+      overflow: visible;
+    }
+
+    .canvas-grid {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 36px;
+    }
+
+    .architecture-column {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .mode-v1 .architecture-column {
+      width: 1185px;
+    }
+
+    .mode-v2 .architecture-column {
+      width: 940px;
+      align-items: center;
+    }
+
+    /* Top Row of Entities */
+    .top-entities-row {
+      display: flex;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .mode-v1 .top-entities-row {
+      justify-content: flex-start;
+      gap: 0;
+    }
+
+    .mode-v2 .top-entities-row {
+      justify-content: space-between;
+      gap: 44px;
+    }
+
+    /* Vertical Spine Container (Centers Order -> DeliveryOrder -> PriorityDeliveryOrder) */
+    .spine-outer {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-top: 96px;
+    }
+
+    /* In V1, center spine cleanly under Customer + Restaurant (left 730px) so Order -> Menu has an open right corridor */
+    .mode-v1 .spine-outer {
+      width: 755px;
+      justify-content: center;
+    }
+
+    .inheritance-spine-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 78px;
+      padding: 0;
+      border-radius: 10px;
+      border: 2px dashed transparent;
+      background: transparent;
+      transition: all 0.22s ease;
+    }
+
+    .spine-banner {
+      display: none;
+      position: absolute;
+      top: -14px;
+      left: 18px;
+      background: #4338ca;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 11px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(67, 56, 202, 0.3);
+      white-space: nowrap;
+    }
+
+    /* Spotlighted 3-Level Chain State */
+    .diagram-canvas.chain-spotlight .inheritance-spine-box {
+      padding: 26px 24px 24px;
+      border-color: #4f46e5;
+      background: rgba(238, 242, 255, 0.45);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.08);
+    }
+
+    .diagram-canvas.chain-spotlight .spine-banner {
+      display: inline-block;
+    }
+
+    .diagram-canvas.chain-spotlight .uml-card[data-in-chain="false"] {
+      opacity: 0.32;
+      filter: grayscale(40%);
+    }
+
+    /* =========================================================================
+       4. TEXTBOOK UML CLASS CARD STYLING (PRESERVES VERSION 1 AESTHETIC)
+       ========================================================================= */
+    .uml-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-uml);
+      border-radius: 3px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      text-align: left;
+      transition: box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.18s ease, transform 0.15s ease;
+      position: relative;
+    }
+
+    .uml-card:hover {
+      box-shadow: var(--shadow-card-hover);
+      border-color: #1d4ed8;
+    }
+
+    .uml-card:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .uml-card.is-selected {
+      outline: 3px solid #2563eb;
+      outline-offset: 3px;
+      box-shadow: 0 12px 28px -6px rgba(37, 99, 235, 0.25);
+    }
+
+    .uml-card-header {
+      padding: 10px 14px;
+      border-bottom: 1.5px solid var(--border-uml);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+    }
+
+    .uml-card-header.hdr-entity {
+      background: #f8fafc;
+    }
+
+    .uml-card-header.hdr-menu {
+      background: #f0f9ff;
+    }
+
+    .uml-card-header.hdr-l1 {
+      background: #eef2ff;
+    }
+
+    .uml-card-header.hdr-l2 {
+      background: #ecfdf5;
+    }
+
+    .uml-card-header.hdr-l3 {
+      background: #f5f3ff;
+    }
+
+    .uml-stereotype {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #475569;
+      line-height: 1.25;
+    }
+
+    .hdr-l1 .uml-stereotype { color: #4338ca; }
+    .hdr-l2 .uml-stereotype { color: #047857; }
+    .hdr-l3 .uml-stereotype { color: #6d28d9; }
+    .hdr-menu .uml-stereotype { color: #0369a1; }
+
+    .uml-classname {
+      margin: 1px 0 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: #111827;
+      letter-spacing: -0.01em;
+    }
+
+    .uml-classname.is-abstract {
+      font-style: italic;
+    }
+
+    .role-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 7px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-menu { background: #e0f2fe; border-color: #bae6fd; color: #0369a1; }
+    .badge-l1 { background: #e0e7ff; border-color: #c7d2fe; color: #3730a3; }
+    .badge-l2 { background: #d1fae5; border-color: #a7f3d0; color: #065f46; }
+    .badge-l3 { background: #ede9fe; border-color: #ddd6fe; color: #5b21b6; }
+
+    /* Attributes & Methods Compartments */
+    .uml-attrs {
+      padding: 9px 14px;
+      border-bottom: 1.5px solid var(--border-uml);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.62;
+      color: #111827;
+    }
+
+    .uml-methods {
+      padding: 8px 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.62;
+      color: #111827;
+    }
+
+    .uml-method-row {
+      padding: 1.5px 7px;
+      border-radius: 3px;
+      transition: opacity 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .vis-priv { color: #dc2626; font-weight: 700; }
+    .vis-prot { color: #d97706; font-weight: 700; }
+    .vis-pub  { color: #047857; font-weight: 700; }
+
+    .method-abstract-sig {
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    /* Pastel Inline Behavioral Tags */
+    .uml-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 0 5px;
+      margin-left: 3px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      vertical-align: baseline;
+    }
+
+    .tag-abstract   { background: #ffe4e6; color: #be123c; border-color: #fecdd3; }
+    .tag-overrides  { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+    .tag-overloaded { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .tag-super      { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+
+    /* Method Highlight Filter States */
+    .filter-active .uml-method-row.is-dimmed {
+      opacity: 0.24;
+    }
+
+    .filter-active .uml-method-row.is-match {
+      opacity: 1;
+      background: #eff6ff;
+      box-shadow: inset 3px 0 0 #2563eb;
+    }
+
+    .filter-active[data-filter="abstract"] .uml-method-row.is-match {
+      background: #fff1f2;
+      box-shadow: inset 3px 0 0 #e11d48;
+    }
+
+    .filter-active[data-filter="overloaded"] .uml-method-row.is-match {
+      background: #ecfdf5;
+      box-shadow: inset 3px 0 0 #059669;
+    }
+
+    .filter-active[data-filter="super"] .uml-method-row.is-match {
+      background: #fffbeb;
+      box-shadow: inset 3px 0 0 #d97706;
+    }
+
+    /* Specific Card Widths per Layout Mode */
+    .mode-v1 #card-Customer   { width: 345px; margin-right: 30px; }
+    .mode-v1 #card-Restaurant { width: 380px; margin-right: 120px; }
+    .mode-v1 #card-Menu       { width: 310px; }
+
+    .mode-v2 #card-Customer   { width: 435px; }
+    .mode-v2 #card-Restaurant { width: 460px; }
+
+    #card-Order                 { width: 650px; }
+    #card-DeliveryOrder         { width: 690px; }
+    #card-PriorityDeliveryOrder { width: 730px; }
+
+    /* =========================================================================
+       5. RIGHT SIDEBAR: FOLDED UML NOTE & ARCHITECTURE VERIFICATION
+       ========================================================================= */
+    .sidebar-column {
+      width: 328px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .uml-note {
+      position: relative;
+      filter: drop-shadow(0 3px 8px rgba(17, 24, 39, 0.08));
+      user-select: text;
+    }
+
+    .uml-note-inner {
+      border: 1.5px solid #111827;
+      background: #fefce8;
+      clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%);
+      padding: 15px 24px 15px 15px;
+      font-size: 12px;
+      color: #111827;
+    }
+
+    .uml-note-fold {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+    }
+
+    .note-stereotype {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 8px;
+    }
+
+    .note-meta-rows {
+      border-bottom: 1px solid rgba(146, 64, 14, 0.22);
+      padding-bottom: 9px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .note-meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .note-meta-key { color: #374151; font-weight: 600; }
+    .note-meta-val { color: #111827; font-weight: 700; text-align: right; font-family: var(--font-mono); }
+
+    .note-members-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .note-members-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #374151;
+    }
+
+    .edit-hint-badge {
+      font-size: 9.5px;
+      font-weight: 600;
+      background: #fde68a;
+      color: #92400e;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+    }
+
+    .member-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .editable-member {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: #111827;
+      border-bottom: 1px dashed #9ca3af;
+      padding: 0 3px;
+      border-radius: 2px;
+      outline: none;
+    }
+
+    .editable-member:hover, .editable-member:focus {
+      background: #fef08a;
+      border-bottom-color: #111827;
+    }
+
+    .verification-box {
+      background: #ffffff;
+      border: 1.5px solid #111827;
+      border-radius: 3px;
+      padding: 14px 15px;
+      box-shadow: var(--shadow-card);
+      font-size: 11.5px;
+    }
+
+    .verification-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #111827;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 6px;
+      margin: 0 0 10px;
+    }
+
+    .verification-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      color: #374151;
+    }
+
+    .verification-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      line-height: 1.42;
+    }
+
+    .v-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #111827;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Legend Bar */
+    .canvas-footer {
+      position: relative;
+      z-index: 20;
+      margin-top: 34px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .legend-card {
+      background: #ffffff;
+      border: 1.5px solid #111827;
+      border-radius: 3px;
+      padding: 13px 16px;
+      box-shadow: var(--shadow-card);
+      flex: 1;
+      max-width: 960px;
+    }
+
+    .legend-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #111827;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 185px 1fr 225px;
+      gap: 18px;
+      font-size: 11px;
+    }
+
+    .legend-col-hdr {
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .legend-arrows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px 14px;
+    }
+
+    .legend-arrow-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .click-tip {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 11.5px;
+      color: #475569;
+      max-width: 340px;
+      line-height: 1.45;
+    }
+
+    .click-tip strong { color: #111827; }
+
+    /* =========================================================================
+       6. CLASSIC B&W PRINT STYLE (STRICT MONOCHROME TEXTBOOK MODE)
+       ========================================================================= */
+    body.classic-bw .diagram-canvas {
+      background-image: none !important;
+      border-color: #000000 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+
+    body.classic-bw .uml-card {
+      border-color: #000000 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+
+    body.classic-bw .uml-card-header {
+      background: #ffffff !important;
+      border-bottom-color: #000000 !important;
+    }
+
+    body.classic-bw .uml-attrs {
+      border-bottom-color: #000000 !important;
+    }
+
+    body.classic-bw .uml-stereotype,
+    body.classic-bw .vis-priv,
+    body.classic-bw .vis-prot,
+    body.classic-bw .vis-pub {
+      color: #000000 !important;
+    }
+
+    body.classic-bw .role-badge,
+    body.classic-bw .uml-tag {
+      background: #ffffff !important;
+      color: #000000 !important;
+      border-color: #4b5563 !important;
+    }
+
+    body.classic-bw .uml-note {
+      filter: none !important;
+    }
+
+    body.classic-bw .uml-note-inner {
+      background: #ffffff !important;
+      border-color: #000000 !important;
+    }
+
+    body.classic-bw .uml-note-fold path {
+      fill: #f3f4f6 !important;
+      stroke: #000000 !important;
+    }
+
+    body.classic-bw .note-stereotype {
+      color: #000000 !important;
+    }
+
+    body.classic-bw .verification-box,
+    body.classic-bw .legend-card {
+      border-color: #000000 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+
+    body.classic-bw .diagram-canvas.chain-spotlight .inheritance-spine-box {
+      border-color: #000000 !important;
+      background: #f9fafb !important;
+    }
+
+    body.classic-bw .spine-banner {
+      background: #000000 !important;
+    }
+
+    /* =========================================================================
+       7. SLIDE-OVER TEACHER VIVA DEFENSE INSPECTOR (560px DESKTOP, FULL MOBILE)
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.34);
+      backdrop-filter: blur(2px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .inspector-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100vh;
+      width: 575px;
+      max-width: 100vw;
+      background: #ffffff;
+      border-left: 1px solid #cbd5e1;
+      box-shadow: -12px 0 36px rgba(15, 23, 42, 0.18);
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .inspector-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 16px 20px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .drawer-badge {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2.5px 8px;
+      border-radius: 4px;
+    }
+
+    .drawer-version-chip {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2.5px 7px;
+      border-radius: 4px;
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .drawer-member-line {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    .icon-close-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+
+    .icon-close-btn:hover {
+      background: #f1f5f9;
+      color: #111827;
+    }
+
+    /* Inspector 4 Internal Tabs */
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 6px 12px 0;
+      gap: 4px;
+    }
+
+    .drawer-tab-btn {
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 7px 7px 0 0;
+      text-align: center;
+      transition: all 0.14s ease;
+      line-height: 1.25;
+    }
+
+    .drawer-tab-btn:hover {
+      color: #111827;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .drawer-tab-btn.is-active {
+      background: #ffffff;
+      color: #1d4ed8;
+      border-color: #cbd5e1;
+      position: relative;
+      top: 1px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px 26px;
+      font-size: 13px;
+      color: #1f2937;
+    }
+
+    .drawer-footer {
+      padding: 11px 18px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .jump-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .jump-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1f2937;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 5px;
+      transition: all 0.14s ease;
+    }
+
+    .jump-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .jump-btn.is-current {
+      background: #111827;
+      border-color: #111827;
+      color: #ffffff;
+    }
+
+    /* Rich Content Blocks inside Inspector */
+    .viva-section {
+      margin-bottom: 18px;
+    }
+
+    .viva-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #475569;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pitch-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+      border: 1.5px solid #bfdbfe;
+      border-left: 4px solid #2563eb;
+      border-radius: 8px;
+      padding: 13px 15px;
+    }
+
+    .pitch-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+
+    .pitch-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #1d4ed8;
+    }
+
+    .copy-pitch-btn {
+      border: 1px solid #93c5fd;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 5px;
+    }
+
+    .copy-pitch-btn:hover {
+      background: #dbeafe;
+    }
+
+    .pitch-text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #1e293b;
+      font-style: italic;
+    }
+
+    .rationale-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      line-height: 1.55;
+      color: #334155;
+    }
+
+    /* Q&A Accordion Cards */
+    .qa-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .qa-mini-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .qa-mini-btn:hover {
+      background: #f1f5f9;
+      color: #111827;
+    }
+
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .qa-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .qa-question-btn {
+      width: 100%;
+      border: none;
+      background: #f8fafc;
+      padding: 11px 13px;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.4;
+    }
+
+    .qa-question-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .qa-q-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .qa-chevron {
+      font-size: 12px;
+      color: #64748b;
+      transition: transform 0.16s ease;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .qa-card.is-open .qa-chevron {
+      transform: rotate(180deg);
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 11px 13px 13px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12.5px;
+      line-height: 1.58;
+      color: #334155;
+      background: #ffffff;
+    }
+
+    .qa-card.is-open .qa-answer {
+      display: block;
+    }
+
+    /* Syntax-Highlighted Java Code Cards (Overriding / Overloading / super) */
+    .oop-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 11px;
+      background: #ffffff;
+    }
+
+    .oop-card-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .oop-method-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .sig-compare {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      margin: 7px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sig-parent { color: #64748b; }
+    .sig-child  { color: #1d4ed8; font-weight: 600; }
+
+    .java-code {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.55;
+      overflow-x: auto;
+      margin: 8px 0 0;
+      white-space: pre;
+    }
+
+    .jc-kw   { color: #93c5fd; font-weight: 600; }
+    .jc-ann  { color: #fbbf24; font-weight: 600; }
+    .jc-type { color: #6ee7b7; }
+    .jc-str  { color: #fda4af; }
+    .jc-cm   { color: #94a3b8; font-style: italic; }
+    .jc-sup  { color: #fcd34d; font-weight: 700; }
+
+    .super-callout {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .super-callout h4 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    .super-callout ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: #78350f;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Data Tables inside Inspector & Modal */
+    .doc-table-wrap {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow-x: auto;
+      background: #ffffff;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      text-align: left;
+    }
+
+    .doc-table th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-bottom: 1.5px solid #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .doc-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      line-height: 1.45;
+      color: #334155;
+    }
+
+    .doc-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mono-cell {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .mod-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .mod-priv { background: #fee2e2; color: #b91c1c; }
+    .mod-prot { background: #fef3c7; color: #b45309; }
+
+    .zero-dead-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #065f46;
+    }
+
+    .zero-dead-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      background: #059669;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       8. GLOBAL "TEACHER VIVA GUIDE & VERSION COMPARISON" MODAL
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(3px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      width: 100%;
+      max-width: 980px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .modal-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .modal-body {
+      padding: 20px 22px 26px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      font-size: 13px;
+    }
+
+    .modal-section-hdr {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-num-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #111827;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rec-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .rec-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #f8fafc;
+    }
+
+    .rec-card h4 {
+      margin: 0 0 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .rec-card p {
+      margin: 0;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .modal-legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .modal-legend-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      font-size: 12px;
+    }
+
+    /* Subtle Non-Blocking Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      transition: all 0.2s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+       9. RESPONSIVE BREAKPOINTS & PRINT STYLESHEET
+       ========================================================================= */
+    @media (max-width: 720px) {
+      .inspector-drawer { width: 100vw; }
+      .drawer-tabs { grid-template-columns: repeat(2, 1fr); }
+      .rec-cards, .modal-legend-grid { grid-template-columns: 1fr; }
+      .header-inner { padding: 10px 12px; }
+      .diagram-viewport { padding: 14px 10px 28px; }
+    }
+
+    @page {
+      size: landscape;
+      margin: 7mm;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .diagram-viewport {
+        overflow: visible !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+
+      .zoom-wrapper {
+        transform: none !important;
+        zoom: 0.62;
+      }
+
+      .diagram-canvas {
+        box-shadow: none !important;
+        border: none !important;
+        background-image: none !important;
+        padding: 10px !important;
+      }
+
+      .uml-card {
+        box-shadow: none !important;
+        outline: none !important;
+        opacity: 1 !important;
+        filter: none !important;
+        break-inside: avoid;
+      }
+
+      .uml-method-row {
+        opacity: 1 !important;
+      }
+
+      .editable-member {
+        border-bottom: none !important;
+        background: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       TOP STICKY HEADER WITH 2-VERSION SWITCHER & COMPACT CONTROLS
+       ========================================================================= -->
+  <header class="studio-header no-print">
+    <div class="header-inner">
+      <!-- Row 1: Brand + Prominent 2-Version Segmented Switcher -->
+      <div class="header-row-1">
+        <div class="brand-group">
+          <div class="brand-badge">UML</div>
+          <div>
+            <h1 class="brand-title">Food Ordering System — UML Class Diagram</h1>
+            <p id="header-subtitle" class="brand-subtitle">
+              Version 1: 6-Class Architecture (Dedicated Menu Class) &bull; 3-Level Inheritance &bull; Click any class card for Viva Defense Inspector
+            </p>
+          </div>
+        </div>
+
+        <!-- 2-Version Switcher (Segmented Control) -->
+        <div class="version-switcher" role="tablist" aria-label="Switch UML Diagram Version">
+          <button
+            type="button"
+            role="tab"
+            id="btn-version-v1"
+            data-version="v1"
+            aria-selected="true"
+            class="version-tab is-active"
+          >
+            <span>Version 1 — 6 Classes (Dedicated Menu)</span>
+            <span class="version-pill-count">6 Classes</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="btn-version-v2"
+            data-version="v2"
+            aria-selected="false"
+            class="version-tab"
+          >
+            <span>Version 2 — 5 Classes (ArrayList Menu)</span>
+            <span class="version-pill-count">5 Classes</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Highlight Filters, Style Toggle, Zoom, Viva Guide, Print -->
+      <div class="header-row-2">
+        <div class="filter-group" role="group" aria-label="Highlight UML Elements">
+          <span class="filter-label">Highlight:</span>
+          <button type="button" class="filter-btn is-active" data-filter-btn="all">All</button>
+          <button type="button" class="filter-btn mono-btn" data-filter-btn="abstract">{abstract}</button>
+          <button type="button" class="filter-btn mono-btn" data-filter-btn="overrides">{overrides}</button>
+          <button type="button" class="filter-btn mono-btn" data-filter-btn="overloaded">{overloaded}</button>
+          <button type="button" class="filter-btn mono-btn" data-filter-btn="super">{uses super}</button>
+          <button type="button" class="filter-btn" data-filter-btn="chain">3-Level Chain</button>
+          <span id="filter-match-count" class="match-badge">0 matches</span>
+        </div>
+
+        <div class="tools-group">
+          <button type="button" id="style-toggle-btn" class="tool-btn" aria-pressed="false">
+            <span id="style-dot" class="style-dot"></span>
+            <span id="style-toggle-label">Color-Coded Study Style</span>
+          </button>
+
+          <div class="zoom-control" aria-label="Zoom Controls">
+            <button type="button" id="zoom-out-btn" title="Zoom Out" aria-label="Zoom Out">&minus;</button>
+            <span id="zoom-readout" class="zoom-readout">100%</span>
+            <button type="button" id="zoom-in-btn" title="Zoom In" aria-label="Zoom In">+</button>
+            <button type="button" id="zoom-reset-btn" class="zoom-reset" title="Reset Zoom">Reset</button>
+          </div>
+
+          <button type="button" id="open-viva-guide-btn" class="tool-btn tool-btn-viva">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Teacher Viva Guide &amp; Comparison</span>
+          </button>
+
+          <button type="button" id="print-btn" class="tool-btn tool-btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+            </svg>
+            <span>Print / Save PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN DIAGRAM VIEWPORT
+       ========================================================================= -->
+  <main id="diagram-viewport" class="diagram-viewport">
+    <div id="zoom-spacer" class="zoom-spacer">
+      <div id="zoom-wrapper" class="zoom-wrapper">
+        <div id="diagram-canvas" class="diagram-canvas mode-v1">
+
+          <!-- Dynamic Orthogonal SVG Connectors Layer -->
+          <svg id="uml-connectors" class="uml-svg-layer" aria-label="UML Class Relationships"></svg>
+
+          <!-- Main Flex Layout: Left Architecture + Right Metadata Sidebar -->
+          <div class="canvas-grid">
+
+            <!-- LEFT: ARCHITECTURE COLUMN -->
+            <div class="architecture-column">
+
+              <!-- TOP ROW: Customer, Restaurant, (and Menu in Version 1) -->
+              <div id="top-entities-row" class="top-entities-row">
+                <!-- Rendered dynamically for V1 / V2 -->
+              </div>
+
+              <!-- VERTICAL CENTER STACK: 3-Level Inheritance Spine -->
+              <div class="spine-outer">
+                <div id="inheritance-spine-box" class="inheritance-spine-box">
+                  <span class="spine-banner">3-Level Inheritance Chain: Order &larr; DeliveryOrder &larr; PriorityDeliveryOrder</span>
+                  <div id="spine-cards-host" style="display:flex; flex-direction:column; align-items:center; gap:78px;">
+                    <!-- Rendered dynamically for Order, DeliveryOrder, PriorityDeliveryOrder -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: METADATA NOTE BOX & ARCHITECTURE VERIFICATION -->
+            <aside class="sidebar-column">
+              <!-- Folded-Corner Pale-Yellow UML Diagram Metadata Note -->
+              <div class="uml-note">
+                <svg class="uml-note-fold" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M 0 0 L 0 24 L 24 24 Z" fill="#fde047" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" />
+                </svg>
+                <div class="uml-note-inner">
+                  <div class="note-stereotype">&lt;&lt;UML Diagram Metadata&gt;&gt;</div>
+                  <div class="note-meta-rows">
+                    <div class="note-meta-row">
+                      <span class="note-meta-key">System:</span>
+                      <span class="note-meta-val" style="font-family:var(--font-sans);">Food Ordering System</span>
+                    </div>
+                    <div class="note-meta-row">
+                      <span class="note-meta-key">Group Members Number:</span>
+                      <span id="meta-members-num" class="note-meta-val">6</span>
+                    </div>
+                    <div class="note-meta-row">
+                      <span class="note-meta-key">Total Classes Number:</span>
+                      <span id="meta-classes-num" class="note-meta-val">6 (Members = Classes)</span>
+                    </div>
+                  </div>
+                  <div class="note-members-hdr">
+                    <span class="note-members-title">Member Assignments</span>
+                    <span class="edit-hint-badge no-print">Click names to edit</span>
+                  </div>
+                  <ul id="meta-member-list" class="member-list">
+                    <!-- Populated per version -->
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Architecture Verification Box -->
+              <div class="verification-box">
+                <h3 class="verification-title">Architecture Verification</h3>
+                <ul id="verification-list" class="verification-list">
+                  <!-- Populated per version -->
+                </ul>
+              </div>
+            </aside>
+          </div>
+
+          <!-- BOTTOM COMPACT UML NOTATION LEGEND -->
+          <div class="canvas-footer">
+            <section class="legend-card" aria-label="UML Notation Legend">
+              <div class="legend-title">UML Notation Legend</div>
+              <div class="legend-grid">
+                <div>
+                  <div class="legend-col-hdr">Visibility Modifiers</div>
+                  <div style="font-family:var(--font-mono); line-height:1.7;">
+                    <div><span class="vis-priv">-</span> private (encapsulated)</div>
+                    <div><span class="vis-prot">#</span> protected (subclass access)</div>
+                    <div><span class="vis-pub">+</span> public (external API)</div>
+                  </div>
+                </div>
+                <div>
+                  <div class="legend-col-hdr">Relationship Arrows</div>
+                  <div class="legend-arrows">
+                    <div class="legend-arrow-item">
+                      <svg width="42" height="14" viewBox="0 0 42 14" aria-hidden="true">
+                        <line x1="2" y1="7" x2="29" y2="7" stroke="#111827" stroke-width="1.8" />
+                        <polygon points="29,2 40,7 29,12" fill="#ffffff" stroke="#111827" stroke-width="1.8" stroke-linejoin="round" />
+                      </svg>
+                      <span><strong>Inheritance</strong> (extends)</span>
+                    </div>
+                    <div class="legend-arrow-item">
+                      <svg width="42" height="14" viewBox="0 0 42 14" aria-hidden="true">
+                        <line x1="2" y1="7" x2="37" y2="7" stroke="#111827" stroke-width="1.8" />
+                        <polyline points="30,2 39,7 30,12" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span><strong>Association</strong> (1 &rarr; 0..*)</span>
+                    </div>
+                    <div class="legend-arrow-item">
+                      <svg width="42" height="14" viewBox="0 0 42 14" aria-hidden="true">
+                        <polygon points="2,7 9,2.5 16,7 9,11.5" fill="#111827" stroke="#111827" stroke-width="1.4" />
+                        <line x1="16" y1="7" x2="40" y2="7" stroke="#111827" stroke-width="1.8" />
+                      </svg>
+                      <span><strong>Composition</strong> (owns 1..1)</span>
+                    </div>
+                    <div class="legend-arrow-item">
+                      <svg width="42" height="14" viewBox="0 0 42 14" aria-hidden="true">
+                        <line x1="2" y1="7" x2="36" y2="7" stroke="#111827" stroke-width="1.8" stroke-dasharray="4 3" />
+                        <polyline points="30,2 39,7 30,12" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span><strong>Dependency</strong> (&lt;&lt;uses&gt;&gt;)</span>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div class="legend-col-hdr">Behavioral Tags</div>
+                  <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                    <span class="uml-tag tag-abstract">{abstract}</span>
+                    <span class="uml-tag tag-overrides">{overrides}</span>
+                    <span class="uml-tag tag-overloaded">{overloaded}</span>
+                    <span class="uml-tag tag-super">{uses super}</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="click-tip no-print">
+              <strong>Viva Defense Tip:</strong> Click any UML class box to open the 4-tab <strong>Teacher Viva Defense Inspector</strong> (Spoken Pitch, Professor Q&amp;A, Java Override Snippets, Encapsulation &amp; Zero-Dead-Code proof).
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       SLIDE-OVER TEACHER VIVA DEFENSE & CLASS DOCUMENTATION INSPECTOR
+       ========================================================================= -->
+  <div id="drawer-backdrop" class="drawer-backdrop no-print"></div>
+
+  <aside id="inspector-drawer" class="inspector-drawer no-print" aria-label="Teacher Viva Defense Inspector" aria-hidden="true">
+    <div class="drawer-header">
+      <div style="min-width:0;">
+        <div class="drawer-badge-row">
+          <span id="inspector-badge" class="drawer-badge">Class</span>
+          <span id="inspector-version-chip" class="drawer-version-chip">Version 1 · 6 Classes</span>
+        </div>
+        <h2 id="inspector-title" class="drawer-title">ClassName</h2>
+        <p id="inspector-member" class="drawer-member-line"></p>
+      </div>
+      <button type="button" id="inspector-close-btn" class="icon-close-btn" aria-label="Close Inspector">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 4 Internal Inspector Tabs -->
+    <div class="drawer-tabs" role="tablist" aria-label="Class Documentation Sections">
+      <button type="button" role="tab" class="drawer-tab-btn is-active" data-drawer-tab="viva">Viva Script &amp; Q&amp;A</button>
+      <button type="button" role="tab" class="drawer-tab-btn" data-drawer-tab="oop">Overrides &amp; super</button>
+      <button type="button" role="tab" class="drawer-tab-btn" data-drawer-tab="encapsulation">Encapsulation</button>
+      <button type="button" role="tab" class="drawer-tab-btn" data-drawer-tab="traceability">Zero Dead Code</button>
+    </div>
+
+    <div id="inspector-body" class="drawer-body">
+      <!-- Populated dynamically -->
+    </div>
+
+    <div class="drawer-footer">
+      <span style="font-size:11px; font-weight:700; color:#64748b;">Jump to class:</span>
+      <div id="drawer-jump-buttons" class="jump-buttons">
+        <!-- Populated per active version -->
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       GLOBAL "TEACHER VIVA GUIDE & VERSION COMPARISON" MODAL
+       ========================================================================= -->
+  <div id="viva-modal-overlay" class="modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="viva-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="viva-modal-title" class="modal-title">Teacher Viva Guide &amp; Version Comparison</h2>
+          <p class="modal-subtitle">Ready-to-present OOP defense sheet comparing Version 1 (6 Classes) vs Version 2 (5 Classes)</p>
+        </div>
+        <button type="button" id="viva-modal-close-btn" class="icon-close-btn" aria-label="Close Guide Modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Section 1: Side-by-Side Comparison -->
+        <section>
+          <h3 class="modal-section-hdr"><span class="modal-num-badge">1</span> Version 1 (6 Classes) vs Version 2 (5 Classes) Comparison</h3>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th style="width:19%;">Dimension</th>
+                  <th style="width:40.5%;">Version 1 — 6 Classes (Dedicated <code>Menu</code> Class)</th>
+                  <th style="width:40.5%;">Version 2 — 5 Classes (<code>ArrayList</code> Menu in <code>Restaurant</code>)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Class List</strong></td>
+                  <td><code>Customer</code>, <code>Restaurant</code>, <code>Menu</code>, <code>Order</code>, <code>DeliveryOrder</code>, <code>PriorityDeliveryOrder</code></td>
+                  <td><code>Customer</code>, <code>Restaurant</code>, <code>Order</code>, <code>DeliveryOrder</code>, <code>PriorityDeliveryOrder</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Group Member Rule</strong></td>
+                  <td>Strictly satisfies <strong>6 Group Members = 6 Classes</strong> (1 class per student).</td>
+                  <td>Strictly satisfies <strong>5 Group Members = 5 Classes</strong> (1 class per student).</td>
+                </tr>
+                <tr>
+                  <td><strong>Menu Representation</strong></td>
+                  <td>Dedicated <code>Menu</code> entity encapsulating <code>foodItems</code>, <code>drinkItems</code>, <code>dessertItems</code> (<code>ArrayList&lt;String&gt;</code>) and <code>itemPrices</code> (<code>HashMap</code>).</td>
+                  <td>Three internal collections (<code>foodMenu</code>, <code>drinkMenu</code>, <code>dessertMenu</code>) + <code>itemPrices</code> stored directly as private fields inside <code>Restaurant</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>UML Relationships</strong></td>
+                  <td>Adds <strong>Composition</strong> (<code>Restaurant ◆── Menu</code>, 1 to 1) and <strong>Dependency</strong> (<code>Order - - &gt; Menu</code>, <code>&lt;&lt;uses&gt;&gt; prices</code>).</td>
+                  <td>Cleaner graph with 2 Associations (<code>Customer → Order</code>, <code>Restaurant → Order</code>) and the 3-level Inheritance spine.</td>
+                </tr>
+                <tr>
+                  <td><strong>How <code>Order</code> Looks Up Prices</strong></td>
+                  <td><code>restaurant.getMenu().getItemPrice(itemName)</code> (delegates to the composed <code>Menu</code> object).</td>
+                  <td><code>restaurant.getItemPrice(itemName)</code> (calls <code>Restaurant</code> directly).</td>
+                </tr>
+                <tr>
+                  <td><strong>OOP Principles &amp; Trade-off</strong></td>
+                  <td><strong>Best Single Responsibility Principle (SRP):</strong> <code>Restaurant</code> manages merchant profile/prep speed while <code>Menu</code> owns catalog &amp; pricing. Scales easily to seasonal/breakfast menus.</td>
+                  <td><strong>Best Compactness &amp; Simplicity:</strong> Avoids extra class indirection when a restaurant only needs one flat menu and group size is fixed at 5 members.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rec-cards">
+            <div class="rec-card">
+              <h4>When to Present Version 1 (6 Classes)</h4>
+              <p>Choose Version 1 if you have <strong>6 group members</strong> OR if your professor emphasizes <strong>Single Responsibility Principle</strong> and wants to see <strong>UML Composition (<code>◆</code>)</strong> and <strong>Dependency (<code>- - &gt;</code>)</strong> alongside Inheritance and Association.</p>
+            </div>
+            <div class="rec-card">
+              <h4>When to Present Version 2 (5 Classes)</h4>
+              <p>Choose Version 2 if your group strictly has <strong>5 members</strong> (enforcing <em>Group Members Number = Class Number</em>) while still demonstrating realistic Food, Drinks, and Dessert catalogs using Java <code>ArrayList</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: All 7 Handwritten Project Requirements Checklist -->
+        <section>
+          <h3 class="modal-section-hdr"><span class="modal-num-badge">2</span> All 7 Project Requirements Verification Checklist</h3>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th style="width:26%;">Requirement</th>
+                  <th style="width:42%;">Exact Implementation in Diagram</th>
+                  <th style="width:32%;">What to Tell Your Teacher</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>(i) 3-Level Inheritance</strong></td>
+                  <td><code>Order</code> (L1) &larr; <code>DeliveryOrder</code> (L2) &larr; <code>PriorityDeliveryOrder</code> (L3)</td>
+                  <td>"Each level specializes real-world fulfillment: base order &rarr; courier delivery &rarr; direct-to-door priority delivery."</td>
+                </tr>
+                <tr>
+                  <td><strong>(ii) Access Modifiers for Encapsulation</strong></td>
+                  <td><code>- private</code> on core data &amp; IDs; <code># protected</code> strictly on <code>Order.status</code> &amp; <code>DeliveryOrder.deliveryFee</code>; <code>+ public</code> APIs.</td>
+                  <td>"We kept fields private by default and only used <code># protected</code> where subclasses directly coordinate state or fee caps."</td>
+                </tr>
+                <tr>
+                  <td><strong>(iii) Group Members = Class Number</strong></td>
+                  <td>Metadata Note dynamically matches <strong>6 = 6</strong> (V1) or <strong>5 = 5</strong> (V2) with 1 named student per class.</td>
+                  <td>"Every student owns one cohesive real-world class, with no dummy or Main driver box inflating the count."</td>
+                </tr>
+                <tr>
+                  <td><strong>(iv) Multiple Overriding &amp; Overloading</strong></td>
+                  <td><strong>7 inherited methods overridden</strong> (11 <code>@Override</code> implementations across L2 &amp; L3) + <strong>5 overloaded method pairs</strong> across entities and orders.</td>
+                  <td>"Overriding gives runtime polymorphism via <code>Order</code> references; overloading gives flexible call signatures at compile time."</td>
+                </tr>
+                <tr>
+                  <td><strong>(v) Active Use of <code>super</code> Keyword</strong></td>
+                  <td>Used for constructor chaining (<code>super(...)</code> in L2 &amp; L3) AND parent method reuse (<code>super.calculateTotal()</code>, <code>super.applyDiscount()</code>, <code>super.getOrderSummary()</code>, <code>super.dispatchOrder()</code>, etc.).</td>
+                  <td>"We never copy-paste parent logic—subclasses extend parent behavior cleanly via <code>super</code>."</td>
+                </tr>
+                <tr>
+                  <td><strong>(vi) Abstract Class &amp; Method</strong></td>
+                  <td><code>&lt;&lt;abstract&gt;&gt; Order</code> with abstract method <code>+ calculateTotal() : double</code>.</td>
+                  <td>"A generic order cannot calculate its final bill without knowing whether it has delivery or priority fees, so <code>Order</code> is abstract."</td>
+                </tr>
+                <tr>
+                  <td><strong>(vii) Getters &amp; Setters</strong></td>
+                  <td>Present across all classes with defensive validation (<code>subtotal &gt;= 0</code>, <code>fee &gt;= 0</code>, <code>1.0 &lt;= rating &lt;= 5.0</code>) and read-only IDs.</td>
+                  <td>"Immutable IDs have getters only; mutable fields have validated setters to prevent corrupt object state."</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: UML Arrows & Visibility Reference -->
+        <section>
+          <h3 class="modal-section-hdr"><span class="modal-num-badge">3</span> Quick Reference: UML Arrows &amp; Visibility Symbols</h3>
+          <div class="modal-legend-grid">
+            <div class="modal-legend-item">
+              <svg width="56" height="18" viewBox="0 0 56 18" style="flex-shrink:0;">
+                <line x1="2" y1="9" x2="39" y2="9" stroke="#111827" stroke-width="2" />
+                <polygon points="39,2.5 53,9 39,15.5" fill="#ffffff" stroke="#111827" stroke-width="2" stroke-linejoin="round" />
+              </svg>
+              <div><strong>Inheritance (<code>extends</code>)</strong>: Solid line with hollow white triangle pointing to parent (<code>DeliveryOrder ──▷ Order</code>).</div>
+            </div>
+            <div class="modal-legend-item">
+              <svg width="56" height="18" viewBox="0 0 56 18" style="flex-shrink:0;">
+                <polygon points="2,9 11,3 20,9 11,15" fill="#111827" stroke="#111827" stroke-width="1.5" />
+                <line x1="20" y1="9" x2="54" y2="9" stroke="#111827" stroke-width="2" />
+              </svg>
+              <div><strong>Composition (<code>owns</code>)</strong>: Filled black diamond on whole (<code>Restaurant ◆── Menu</code>). If Restaurant is deleted, its Menu ceases to exist.</div>
+            </div>
+            <div class="modal-legend-item">
+              <svg width="56" height="18" viewBox="0 0 56 18" style="flex-shrink:0;">
+                <line x1="2" y1="9" x2="50" y2="9" stroke="#111827" stroke-width="2" />
+                <polyline points="41,3 52,9 41,15" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <div><strong>Association (<code>places</code> / <code>fulfills</code>)</strong>: Solid line with open arrowhead &amp; multiplicities (<code>1</code> to <code>0..*</code>). Independent lifecycles.</div>
+            </div>
+            <div class="modal-legend-item">
+              <svg width="56" height="18" viewBox="0 0 56 18" style="flex-shrink:0;">
+                <line x1="2" y1="9" x2="49" y2="9" stroke="#111827" stroke-width="2" stroke-dasharray="5 3.5" />
+                <polyline points="41,3 52,9 41,15" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <div><strong>Dependency (<code>&lt;&lt;uses&gt;&gt;</code>)</strong>: Dashed line with open arrow (<code>Order - - &gt; Menu</code>). Uses <code>Menu</code> temporarily to read prices without owning it.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-Blocking Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       APPLICATION SCRIPT: DUAL-VERSION ENGINE, SVG CONNECTORS, VIVA INSPECTOR
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         1. CLASS DEFINITIONS FOR BOTH VERSIONS (SINGLE SOURCE OF TRUTH)
+         ----------------------------------------------------------------------- */
+      function getClassesForVersion(version) {
+        const isV1 = version === 'v1';
+
+        const Customer = {
+          id: 'Customer',
+          stereotype: '&laquo;entity&raquo;',
+          name: 'Customer',
+          isAbstract: false,
+          badgeText: 'STANDALONE',
+          badgeClass: '',
+          headerClass: 'hdr-entity',
+          inChain: false,
+          attrs: [
+            { vis: '-', text: 'customerId : String' },
+            { vis: '-', text: 'name : String' },
+            { vis: '-', text: 'phone : String' },
+            { vis: '-', text: 'defaultAddress : String' },
+          ],
+          methods: [
+            { vis: '+', text: 'Customer(id : String, name : String, phone : String, addr : String)', tags: [] },
+            { vis: '+', text: 'getCustomerId() : String', tags: [] },
+            { vis: '+', text: 'getName() : String', tags: [] },
+            { vis: '+', text: 'setName(name : String) : void', tags: [] },
+            { vis: '+', text: 'getPhone() : String', tags: [] },
+            { vis: '+', text: 'setPhone(phone : String) : void', tags: [] },
+            { vis: '+', text: 'getDefaultAddress() : String', tags: [] },
+            { vis: '+', text: 'setDefaultAddress(addr : String) : void', tags: [] },
+            { vis: '+', text: 'updateContact(phone : String) : void', tags: ['overloaded'] },
+            { vis: '+', text: 'updateContact(phone : String, addr : String) : void', tags: ['overloaded'] },
+          ],
+        };
+
+        const RestaurantV1 = {
+          id: 'Restaurant',
+          stereotype: '&laquo;entity&raquo;',
+          name: 'Restaurant',
+          isAbstract: false,
+          badgeText: 'COMPOSES MENU',
+          badgeClass: 'badge-menu',
+          headerClass: 'hdr-entity',
+          inChain: false,
+          attrs: [
+            { vis: '-', text: 'restaurantId : String' },
+            { vis: '-', text: 'name : String' },
+            { vis: '-', text: 'prepTimeMinutes : int' },
+            { vis: '-', text: 'rating : double' },
+            { vis: '-', text: 'menu : Menu' },
+          ],
+          methods: [
+            { vis: '+', text: 'Restaurant(id : String, name : String, prepMins : int, rating : double, menu : Menu)', tags: [] },
+            { vis: '+', text: 'getRestaurantId() : String', tags: [] },
+            { vis: '+', text: 'getName() : String', tags: [] },
+            { vis: '+', text: 'getPrepTimeMinutes() : int', tags: [] },
+            { vis: '+', text: 'setPrepTimeMinutes(mins : int) : void', tags: [] },
+            { vis: '+', text: 'getRating() : double', tags: [] },
+            { vis: '+', text: 'setRating(rating : double) : void', tags: [] },
+            { vis: '+', text: 'getMenu() : Menu', tags: [] },
+            { vis: '+', text: 'setMenu(menu : Menu) : void', tags: [] },
+            { vis: '+', text: 'getRestaurantInfo() : String', tags: [] },
+          ],
+        };
+
+        const MenuV1 = {
+          id: 'Menu',
+          stereotype: '&laquo;entity&raquo;',
+          name: 'Menu',
+          isAbstract: false,
+          badgeText: '6TH CLASS &middot; MENU',
+          badgeClass: 'badge-menu',
+          headerClass: 'hdr-menu',
+          inChain: false,
+          attrs: [
+            { vis: '-', text: 'menuId : String' },
+            { vis: '-', text: 'foodItems : ArrayList&lt;String&gt;' },
+            { vis: '-', text: 'drinkItems : ArrayList&lt;String&gt;' },
+            { vis: '-', text: 'dessertItems : ArrayList&lt;String&gt;' },
+            { vis: '-', text: 'itemPrices : HashMap&lt;String, Double&gt;' },
+          ],
+          methods: [
+            { vis: '+', text: 'Menu(menuId : String)', tags: [] },
+            { vis: '+', text: 'getMenuId() : String', tags: [] },
+            { vis: '+', text: 'getFoodItems() : ArrayList&lt;String&gt;', tags: [] },
+            { vis: '+', text: 'setFoodItems(items : ArrayList&lt;String&gt;) : void', tags: [] },
+            { vis: '+', text: 'getDrinkItems() : ArrayList&lt;String&gt;', tags: [] },
+            { vis: '+', text: 'setDrinkItems(items : ArrayList&lt;String&gt;) : void', tags: [] },
+            { vis: '+', text: 'getDessertItems() : ArrayList&lt;String&gt;', tags: [] },
+            { vis: '+', text: 'setDessertItems(items : ArrayList&lt;String&gt;) : void', tags: [] },
+            { vis: '+', text: 'addItem(category : String, itemName : String, price : double) : void', tags: ['overloaded'] },
+            { vis: '+', text: 'addItem(category : String, itemName : String, price : double, isAvailable : boolean) : void', tags: ['overloaded'] },
+            { vis: '+', text: 'getItemPrice(itemName : String) : double', tags: [] },
+            { vis: '+', text: 'getTotalItemCount() : int', tags: [] },
+            { vis: '+', text: 'getCategorySummary() : String', tags: [] },
+          ],
+        };
+
+        const RestaurantV2 = {
+          id: 'Restaurant',
+          stereotype: '&laquo;entity&raquo;',
+          name: 'Restaurant',
+          isAbstract: false,
+          badgeText: 'HAS ARRAYLIST MENU',
+          badgeClass: 'badge-menu',
+          headerClass: 'hdr-entity',
+          inChain: false,
+          attrs: [
+            { vis: '-', text: 'restaurantId : String' },
+            { vis: '-', text: 'name : String' },
+            { vis: '-', text: 'prepTimeMinutes : int' },
+            { vis: '-', text: 'rating : double' },
+            { vis: '-', text: 'foodMenu : ArrayList&lt;String&gt;' },
+            { vis: '-', text: 'drinkMenu : ArrayList&lt;String&gt;' },
+            { vis: '-', text: 'dessertMenu : ArrayList&lt;String&gt;' },
+            { vis: '-', text: 'itemPrices : HashMap&lt;String, Double&gt;' },
+          ],
+          methods: [
+            { vis: '+', text: 'Restaurant(id : String, name : String, prepMins : int, rating : double)', tags: [] },
+            { vis: '+', text: 'getRestaurantId() : String', tags: [] },
+            { vis: '+', text: 'getName() : String', tags: [] },
+            { vis: '+', text: 'getPrepTimeMinutes() : int', tags: [] },
+            { vis: '+', text: 'setPrepTimeMinutes(mins : int) : void', tags: [] },
+            { vis: '+', text: 'getRating() : double', tags: [] },
+            { vis: '+', text: 'setRating(rating : double) : void', tags: [] },
+            { vis: '+', text: 'getFoodMenu() : ArrayList&lt;String&gt;', tags: [] },
+            { vis: '+', text: 'setFoodMenu(items : ArrayList&lt;String&gt;) : void', tags: [] },
+            { vis: '+', text: 'getDrinkMenu() : ArrayList&lt;String&gt;', tags: [] },
+            { vis: '+', text: 'setDrinkMenu(items : ArrayList&lt;String&gt;) : void', tags: [] },
+            { vis: '+', text: 'getDessertMenu() : ArrayList&lt;String&gt;', tags: [] },
+            { vis: '+', text: 'setDessertMenu(items : ArrayList&lt;String&gt;) : void', tags: [] },
+            { vis: '+', text: 'addMenuItem(category : String, itemName : String, price : double) : void', tags: ['overloaded'] },
+            { vis: '+', text: 'addMenuItem(category : String, itemName : String, price : double, isSpecial : boolean) : void', tags: ['overloaded'] },
+            { vis: '+', text: 'getItemPrice(itemName : String) : double', tags: [] },
+            { vis: '+', text: 'getRestaurantInfo() : String', tags: [] },
+          ],
+        };
+
+        const Order = {
+          id: 'Order',
+          stereotype: '&lt;&lt;abstract&gt;&gt;',
+          name: 'Order',
+          isAbstract: true,
+          badgeText: 'LEVEL 1 &mdash; ABSTRACT PARENT',
+          badgeClass: 'badge-l1',
+          headerClass: 'hdr-l1',
+          inChain: true,
+          attrs: [
+            { vis: '-', text: 'orderId : String' },
+            { vis: '-', text: 'subtotal : double' },
+            { vis: '#', text: 'status : String' },
+            { vis: '-', text: 'customer : Customer' },
+            { vis: '-', text: 'restaurant : Restaurant' },
+            { vis: '-', text: 'orderedItems : ArrayList&lt;String&gt;' },
+          ],
+          methods: [
+            { vis: '+', text: 'Order(id : String, cust : Customer, rest : Restaurant, sub : double)', tags: [] },
+            { vis: '+', text: 'getOrderId() : String', tags: [] },
+            { vis: '+', text: 'getSubtotal() : double', tags: [] },
+            { vis: '+', text: 'setSubtotal(subtotal : double) : void', tags: [] },
+            { vis: '+', text: 'getStatus() : String', tags: [] },
+            { vis: '+', text: 'setStatus(status : String) : void', tags: [] },
+            { vis: '+', text: 'getCustomer() : Customer', tags: [] },
+            { vis: '+', text: 'getRestaurant() : Restaurant', tags: [] },
+            { vis: '+', text: 'getOrderedItems() : ArrayList&lt;String&gt;', tags: [] },
+            { vis: '+', text: 'addOrderItem(itemName : String) : void', tags: [] },
+            { vis: '+', text: 'calculateTotal() : double', tags: ['abstract'], isAbstractMethod: true },
+            { vis: '+', text: 'applyDiscount(flatAmount : double) : void', tags: ['overloaded'] },
+            { vis: '+', text: 'applyDiscount(promoCode : String, pct : double) : void', tags: ['overloaded'] },
+            { vis: '+', text: 'getOrderSummary() : String', tags: [] },
+          ],
+        };
+
+        const DeliveryOrder = {
+          id: 'DeliveryOrder',
+          stereotype: 'extends Order',
+          name: 'DeliveryOrder',
+          isAbstract: false,
+          badgeText: 'LEVEL 2 &mdash; CHILD OF ORDER',
+          badgeClass: 'badge-l2',
+          headerClass: 'hdr-l2',
+          inChain: true,
+          attrs: [
+            { vis: '-', text: 'deliveryAddress : String' },
+            { vis: '#', text: 'deliveryFee : double' },
+          ],
+          methods: [
+            { vis: '+', text: 'DeliveryOrder(id, cust, rest, sub, addr, fee)', tags: ['super'] },
+            { vis: '+', text: 'getDeliveryAddress() : String', tags: [] },
+            { vis: '+', text: 'setDeliveryAddress(address : String) : void', tags: [] },
+            { vis: '+', text: 'getDeliveryFee() : double', tags: [] },
+            { vis: '+', text: 'setDeliveryFee(fee : double) : void', tags: [] },
+            { vis: '+', text: 'calculateTotal() : double', tags: ['overrides', 'super'] },
+            { vis: '+', text: 'applyDiscount(flatAmount : double) : void', tags: ['overrides', 'overloaded', 'super'] },
+            { vis: '+', text: 'applyDiscount(promoCode : String, pct : double) : void', tags: ['overrides', 'overloaded', 'super'] },
+            { vis: '+', text: 'getOrderSummary() : String', tags: ['overrides', 'super'] },
+            { vis: '+', text: 'estimateDeliveryTime(distanceKm : double) : int', tags: ['overloaded', 'super'] },
+            { vis: '+', text: 'estimateDeliveryTime(distKm : double, isPeakHour : boolean) : int', tags: ['overloaded'] },
+            { vis: '+', text: 'dispatchOrder() : void', tags: ['super'] },
+          ],
+        };
+
+        const PriorityDeliveryOrder = {
+          id: 'PriorityDeliveryOrder',
+          stereotype: 'extends DeliveryOrder',
+          name: 'PriorityDeliveryOrder',
+          isAbstract: false,
+          badgeText: 'LEVEL 3 &mdash; SUB-CHILD OF DELIVERYORDER',
+          badgeClass: 'badge-l3',
+          headerClass: 'hdr-l3',
+          inChain: true,
+          attrs: [
+            { vis: '-', text: 'priorityFee : double' },
+            { vis: '-', text: 'dedicatedRiderName : String' },
+          ],
+          methods: [
+            { vis: '+', text: 'PriorityDeliveryOrder(id, c, r, sub, addr, fee, pFee, riderName)', tags: ['super'] },
+            { vis: '+', text: 'getPriorityFee() : double', tags: [] },
+            { vis: '+', text: 'setPriorityFee(fee : double) : void', tags: [] },
+            { vis: '+', text: 'getDedicatedRiderName() : String', tags: [] },
+            { vis: '+', text: 'setDedicatedRiderName(riderName : String) : void', tags: [] },
+            { vis: '+', text: 'calculateTotal() : double', tags: ['overrides', 'overloaded', 'super'] },
+            { vis: '+', text: 'calculateTotal(riderTip : double) : double', tags: ['overloaded'] },
+            { vis: '+', text: 'applyDiscount(flatAmount : double) : void', tags: ['overrides', 'overloaded', 'super'] },
+            { vis: '+', text: 'applyDiscount(promoCode : String, pct : double) : void', tags: ['overrides', 'overloaded', 'super'] },
+            { vis: '+', text: 'getOrderSummary() : String', tags: ['overrides', 'super'] },
+            { vis: '+', text: 'estimateDeliveryTime(distKm : double) : int', tags: ['overrides', 'super'] },
+            { vis: '+', text: 'estimateDeliveryTime(distKm : double, isPeak : boolean) : int', tags: ['overrides', 'super'] },
+            { vis: '+', text: 'dispatchOrder() : void', tags: ['overrides', 'super'] },
+            { vis: '+', text: 'reroutePriorityDelivery(newAddr : String, extraFee : double) : void', tags: ['super'] },
+          ],
+        };
+
+        return {
+          topRow: isV1 ? [Customer, RestaurantV1, MenuV1] : [Customer, RestaurantV2],
+          spine: [Order, DeliveryOrder, PriorityDeliveryOrder],
+        };
+      }
+
+      /* -----------------------------------------------------------------------
+         2. DEEP TEACHER-READY VIVA DEFENSE DOCUMENTATION PER CLASS & VERSION
+         ----------------------------------------------------------------------- */
+      function getInspectorDoc(classId, version) {
+        const isV1 = version === 'v1';
+
+        const docs = {
+          Customer: {
+            title: 'Customer',
+            badge: 'Standalone Entity (M1)',
+            badgeStyle: 'background:#f1f5f9; color:#334155; border:1px solid #cbd5e1;',
+            pitch:
+              '"The Customer class models the real-world user placing orders on apps like Uber Eats or foodpanda. All four attributes are strictly private for encapsulation, customerId is immutable without a setter, and we demonstrate compile-time polymorphism using two overloaded updateContact() methods. Customer connects to Order via a 1-to-many Association because one customer can place many orders independently."',
+            rationale:
+              'In a real food ordering platform, user profile details (contact number, saved home/office address) exist independently of any single order. Storing Customer as a separate entity prevents duplicating phone numbers and addresses across orders and lets DeliveryOrder automatically fall back to defaultAddress if a user leaves the delivery pin blank.',
+            qa: [
+              {
+                q: 'Why does Customer have NO setter for customerId?',
+                a: 'In real software engineering, primary keys like customerId are immutable once created. Omitting setCustomerId() enforces strong encapsulation—preventing accidental ID corruption—and avoids dead code since no valid business workflow ever renames a user ID.'
+              },
+              {
+                q: 'How does updateContact() demonstrate method overloading?',
+                a: 'We define two methods with the exact same name updateContact but different parameter lists: updateContact(String phone) updates only the phone number, while updateContact(String phone, String addr) updates both phone and saved address atomically. Java resolves which version to invoke at compile time.'
+              },
+              {
+                q: 'Why is Customer connected to Order with Association instead of Inheritance?',
+                a: 'Inheritance models an "IS-A" relationship—a Customer is NOT an Order, and an Order is NOT a Customer. Instead, an Order "HAS-A" Customer who places it (1 Customer places 0..* Orders). Furthermore, if an Order is cancelled, the Customer account still exists, which makes it a plain Association rather than Composition.'
+              },
+              {
+                q: 'How do you prove Customer has zero dead code?',
+                a: 'Every getter is actively consumed downstream: Order.getOrderSummary() calls getCustomerId() and getName(), DeliveryOrder’s constructor falls back to getDefaultAddress(), and DeliveryOrder.dispatchOrder() calls getName() and getPhone() to send courier alerts.'
+              },
+              {
+                q: 'Why do updateContact() methods call setPhone() and setDefaultAddress() internally?',
+                a: 'Calling the setters instead of assigning fields directly ensures all validation rules (like rejecting empty strings or malformed phone numbers) stay in one single place—following the DRY (Don’t Repeat Yourself) principle.'
+              }
+            ],
+            overrides: [],
+            overloads: [
+              {
+                name: 'updateContact(...)',
+                explanation: 'Compile-time polymorphism: same method name with 1 vs 2 String parameters, letting the UI update either just a mobile number or both phone and delivery address in one call.',
+                code: `<span class="jc-cm">// Overload 1: Update phone only</span>
+<span class="jc-kw">public void</span> updateContact(<span class="jc-type">String</span> phone) {
+    setPhone(phone);
+}
+
+<span class="jc-cm">// Overload 2: Update phone and saved address together</span>
+<span class="jc-kw">public void</span> updateContact(<span class="jc-type">String</span> phone, <span class="jc-type">String</span> addr) {
+    setPhone(phone);
+    setDefaultAddress(addr);
+}`
+              }
+            ],
+            superConstructor: null,
+            superMethods: null,
+            superNote: 'Customer is a standalone entity class (only implicitly extends java.lang.Object), so it does not use the super keyword. The super keyword is demonstrated across the 3-level Order inheritance hierarchy.',
+            encapsulation: [
+              { mod: '-', name: 'customerId', type: 'String', why: 'Immutable account identifier; must never be altered after sign-up.', gs: 'Getter only', rule: 'Non-empty string validated in constructor.' },
+              { mod: '-', name: 'name', type: 'String', why: 'Protects customer display name from blank or null assignment.', gs: 'Getter & Setter', rule: 'Rejects null or whitespace-only names.' },
+              { mod: '-', name: 'phone', type: 'String', why: 'Ensures valid contact number before courier dispatch.', gs: 'Getter & Setter', rule: 'Must be non-empty valid phone format.' },
+              { mod: '-', name: 'defaultAddress', type: 'String', why: 'Saved fallback address used by DeliveryOrder when drop-off is blank.', gs: 'Getter & Setter', rule: 'Non-blank street/area string.' }
+            ],
+            traceability: [
+              { member: '- customerId / getCustomerId()', usedBy: 'Order.getOrderSummary() — prints customer ID on the order receipt.' },
+              { member: '- name / getName() / setName()', usedBy: 'Order.getOrderSummary() & DeliveryOrder.dispatchOrder() — displays recipient name to rider.' },
+              { member: '- phone / getPhone() / setPhone()', usedBy: 'DeliveryOrder.dispatchOrder() — supplies rider contact number; mutated via updateContact().' },
+              { member: '- defaultAddress / getDefaultAddress() / setDefaultAddress()', usedBy: 'DeliveryOrder constructor — fallback address if deliveryAddress is blank; mutated via updateContact(phone, addr).' },
+              { member: '+ updateContact(...) (both overloads)', usedBy: 'Customer profile management workflow; internally delegates to setPhone() & setDefaultAddress().' }
+            ]
+          },
+
+          Restaurant: isV1
+            ? {
+                title: 'Restaurant',
+                badge: 'Composes Menu (M2)',
+                badgeStyle: 'background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd;',
+                pitch:
+                  '"In Version 1, Restaurant represents the partner merchant (like KFC or Sultan’s Dine) and owns a dedicated Menu object via UML Composition (filled black diamond). Restaurant focuses strictly on merchant metadata—prep time, rating, and identity—while delegating food, drink, and dessert catalog management to Menu, following the Single Responsibility Principle."',
+                rationale:
+                  'Separating Restaurant from Menu in Version 1 mirrors real production apps like Uber Eats and foodpanda: Restaurant tracks operational metrics (prepTimeMinutes, rating) used by DeliveryOrder for ETA calculation, while composing a Menu object that manages categorized items and live pricing.',
+                qa: [
+                  {
+                    q: 'Why is Restaurant connected to Menu with Composition (◆) instead of Association?',
+                    a: 'Composition represents strong lifecycle ownership ("part-of"). A restaurant’s menu cannot exist meaningfully on the platform if that restaurant is permanently deleted. That is why we draw a filled black diamond on the Restaurant side (1 Restaurant ◆── 1 Menu).'
+                  },
+                  {
+                    q: 'Why separate Menu into its own class in Version 1 instead of putting ArrayLists inside Restaurant?',
+                    a: 'It enforces the Single Responsibility Principle (SRP): Restaurant has one reason to change (merchant metadata, rating, kitchen prep speed), while Menu has one reason to change (food, drink, and dessert catalog & pricing). It also satisfies a 6-member group cleanly (6 members = 6 classes).'
+                  },
+                  {
+                    q: 'How does Version 1 compare to Version 2 (ArrayList inside Restaurant)?',
+                    a: 'Version 1 is superior for scalability and clean OOP modularity (e.g., swapping breakfast vs dinner menus via setMenu(Menu)). Version 2 is more compact when strict 5-class / 5-member constraints apply.'
+                  },
+                  {
+                    q: 'Why do restaurantId and name have getters only (no setters)?',
+                    a: 'Merchant identity and legal brand name are fixed upon onboarding; keeping them read-only prevents corrupting historical receipts and eliminates unused setter methods.'
+                  },
+                  {
+                    q: 'How is prepTimeMinutes actually used in the rest of the system?',
+                    a: 'DeliveryOrder.estimateDeliveryTime(distanceKm) calls super.getRestaurant().getPrepTimeMinutes() and adds transit time (distanceKm * 4) to calculate an accurate, real-world ETA.'
+                  }
+                ],
+                overrides: [],
+                overloads: [],
+                superConstructor: null,
+                superMethods: null,
+                superNote: 'Restaurant is a standalone entity (does not extend Order). Its collaboration with Menu uses Composition (HAS-A), and its collaboration with Order uses Association (1 fulfills 0..*).',
+                encapsulation: [
+                  { mod: '-', name: 'restaurantId', type: 'String', why: 'Immutable merchant ID.', gs: 'Getter only', rule: 'Non-empty unique ID.' },
+                  { mod: '-', name: 'name', type: 'String', why: 'Fixed partner restaurant name.', gs: 'Getter only', rule: 'Non-blank restaurant name.' },
+                  { mod: '-', name: 'prepTimeMinutes', type: 'int', why: 'Kitchen prep duration changes dynamically during rush hours.', gs: 'Getter & Setter', rule: 'Enforces prepTimeMinutes >= 5.' },
+                  { mod: '-', name: 'rating', type: 'double', why: 'Prevents invalid ratings like 9.5 or -1.0.', gs: 'Getter & Setter', rule: 'Enforces 1.0 <= rating <= 5.0.' },
+                  { mod: '-', name: 'menu', type: 'Menu', why: 'Encapsulates the composed Menu instance owned by this restaurant.', gs: 'Getter & Setter', rule: 'Rejects null Menu reference.' }
+                ],
+                traceability: [
+                  { member: '- restaurantId / getRestaurantId()', usedBy: 'Restaurant.getRestaurantInfo() — embeds merchant code on receipts.' },
+                  { member: '- name / getName()', usedBy: 'Restaurant.getRestaurantInfo() & Order.getOrderSummary() — prints merchant name.' },
+                  { member: '- prepTimeMinutes / getPrepTimeMinutes() / setPrepTimeMinutes()', usedBy: 'DeliveryOrder.estimateDeliveryTime(distanceKm) — base kitchen prep time for ETA.' },
+                  { member: '- rating / getRating() / setRating()', usedBy: 'Restaurant.getRestaurantInfo() — displays star rating on summary.' },
+                  { member: '- menu / getMenu() / setMenu()', usedBy: 'Order.addOrderItem(itemName) calls restaurant.getMenu().getItemPrice(itemName); getRestaurantInfo() reads menu.getCategorySummary().' },
+                  { member: '+ getRestaurantInfo()', usedBy: 'Order.getOrderSummary() — formats merchant header + menu count.' }
+                ]
+              }
+            : {
+                title: 'Restaurant',
+                badge: 'Has ArrayList Menu (M2)',
+                badgeStyle: 'background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd;',
+                pitch:
+                  '"In Version 2, we keep the system strictly at 5 classes for a 5-member team by embedding categorized menus—foodMenu, drinkMenu, and dessertMenu as private ArrayList<String> fields plus an itemPrices HashMap—directly inside Restaurant. It also includes overloaded addMenuItem() methods and exposes getItemPrice() so Order can calculate real subtotals with zero dead code."',
+                rationale:
+                  'When a project strictly requires 5 classes (5 group members = 5 classes), placing foodMenu, drinkMenu, and dessertMenu as private ArrayLists inside Restaurant keeps the architecture realistic and self-contained without breaking the class count or introducing artificial food inheritance trees.',
+                qa: [
+                  {
+                    q: 'Why store foodMenu, drinkMenu, and dessertMenu as ArrayList<String> inside Restaurant instead of making a Menu class?',
+                    a: 'To strictly satisfy the 5-member = 5-class project rule! In Version 2, Restaurant encapsulates all three categorized lists privately, while Version 1 demonstrates extracting Menu as a 6th class via Composition if a team has 6 members.'
+                  },
+                  {
+                    q: 'Why didn’t you create subclasses like FoodItem, DrinkItem, and DessertItem?',
+                    a: 'Creating subclasses just to hold different item names or categories is an anti-pattern—they share identical behavior and only differ in category data. Using three categorized ArrayLists plus a HashMap for prices is far more realistic, avoids bloated hierarchies, and keeps our 3-level inheritance focused on real behavioral polymorphism (Order → DeliveryOrder → PriorityDeliveryOrder).'
+                  },
+                  {
+                    q: 'How does addMenuItem() demonstrate method overloading?',
+                    a: 'addMenuItem(category, itemName, price) adds a standard item to foodMenu, drinkMenu, or dessertMenu and stores its price in itemPrices. The 4-parameter overload addMenuItem(category, itemName, price, isSpecial) prefixes chef specials (e.g., "[SPECIAL] ") and delegates to the base logic.'
+                  },
+                  {
+                    q: 'How does Order interact with Restaurant’s internal ArrayLists?',
+                    a: 'Order never accesses Restaurant’s private ArrayLists directly (protecting encapsulation). Instead, Order.addOrderItem(itemName) calls restaurant.getItemPrice(itemName) to verify availability, fetch the unit price, and update subtotal via setSubtotal().'
+                  },
+                  {
+                    q: 'Which is better in real industry systems: Version 1 (6 classes) or Version 2 (5 classes)?',
+                    a: 'For large platforms like Uber Eats, Version 1 is better because it obeys the Single Responsibility Principle (separating Restaurant operations from Menu catalog). For a focused 5-class academic project, Version 2 achieves full realism while honoring the exact 5-member class budget.'
+                  }
+                ],
+                overrides: [],
+                overloads: [
+                  {
+                    name: 'addMenuItem(...)',
+                    explanation: 'Overloaded catalog insertion supporting both regular menu items and flagged chef specials across Food, Drinks, and Desserts.',
+                    code: `<span class="jc-cm">// Overload 1: Standard categorized item</span>
+<span class="jc-kw">public void</span> addMenuItem(<span class="jc-type">String</span> category, <span class="jc-type">String</span> itemName, <span class="jc-kw">double</span> price) {
+    <span class="jc-kw">if</span> (category.equalsIgnoreCase(<span class="jc-str">"FOOD"</span>)) foodMenu.add(itemName);
+    <span class="jc-kw">else if</span> (category.equalsIgnoreCase(<span class="jc-str">"DRINK"</span>)) drinkMenu.add(itemName);
+    <span class="jc-kw">else if</span> (category.equalsIgnoreCase(<span class="jc-str">"DESSERT"</span>)) dessertMenu.add(itemName);
+    itemPrices.put(itemName, price);
+}
+
+<span class="jc-cm">// Overload 2: Adds optional chef-special highlight flag</span>
+<span class="jc-kw">public void</span> addMenuItem(<span class="jc-type">String</span> category, <span class="jc-type">String</span> itemName, <span class="jc-kw">double</span> price, <span class="jc-kw">boolean</span> isSpecial) {
+    <span class="jc-type">String</span> label = isSpecial ? <span class="jc-str">"[SPECIAL] "</span> + itemName : itemName;
+    addMenuItem(category, label, price);
+}`
+                  }
+                ],
+                superConstructor: null,
+                superMethods: null,
+                superNote: 'Restaurant is a standalone entity associated with Order (1 Restaurant fulfills 0..* Orders). It does not inherit from another custom class.',
+                encapsulation: [
+                  { mod: '-', name: 'restaurantId', type: 'String', why: 'Immutable merchant ID.', gs: 'Getter only', rule: 'Non-empty ID.' },
+                  { mod: '-', name: 'name', type: 'String', why: 'Fixed merchant display name.', gs: 'Getter only', rule: 'Non-blank string.' },
+                  { mod: '-', name: 'prepTimeMinutes', type: 'int', why: 'Drives live ETA computation.', gs: 'Getter & Setter', rule: 'mins >= 5.' },
+                  { mod: '-', name: 'rating', type: 'double', why: 'Prevents out-of-range ratings.', gs: 'Getter & Setter', rule: '1.0 <= rating <= 5.0.' },
+                  { mod: '-', name: 'foodMenu', type: 'ArrayList<String>', why: 'Encapsulates main food items.', gs: 'Getter & Setter', rule: 'Non-null ArrayList.' },
+                  { mod: '-', name: 'drinkMenu', type: 'ArrayList<String>', why: 'Encapsulates beverage catalog.', gs: 'Getter & Setter', rule: 'Non-null ArrayList.' },
+                  { mod: '-', name: 'dessertMenu', type: 'ArrayList<String>', why: 'Encapsulates dessert items.', gs: 'Getter & Setter', rule: 'Non-null ArrayList.' },
+                  { mod: '-', name: 'itemPrices', type: 'HashMap<String, Double>', why: 'Internal price lookup table; never exposed for raw external mutation.', gs: 'Read via getItemPrice()', rule: 'All prices must be > 0.' }
+                ],
+                traceability: [
+                  { member: '- restaurantId / name / rating', usedBy: 'Restaurant.getRestaurantInfo() & Order.getOrderSummary().' },
+                  { member: '- prepTimeMinutes / getPrepTimeMinutes()', usedBy: 'DeliveryOrder.estimateDeliveryTime(distanceKm) — adds kitchen prep minutes to delivery ETA.' },
+                  { member: '- foodMenu / drinkMenu / dessertMenu (getters & setters)', usedBy: 'Populated by addMenuItem(...) and summarized in getRestaurantInfo() (total catalog counts).' },
+                  { member: '- itemPrices / getItemPrice(itemName)', usedBy: 'Order.addOrderItem(itemName) — looks up real unit price and adds it to Order.subtotal.' },
+                  { member: '+ addMenuItem(...) (both overloads)', usedBy: 'Populates categorized food, drink, and dessert offerings with validated prices.' }
+                ]
+              },
+
+          Menu: {
+            title: 'Menu',
+            badge: '6th Class · Composed Entity (M3)',
+            badgeStyle: 'background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd;',
+            pitch:
+              '"Menu is our dedicated 6th class in Version 1, cleanly separating a restaurant’s catalog—Food Items, Drinks, and Dessert Items—from the Restaurant’s operational profile. It uses three private ArrayList<String> collections and a private HashMap<String, Double> for O(1) price lookup, is owned by Restaurant via Composition (filled diamond), and is queried by Order via a dashed <<uses>> Dependency."',
+            rationale:
+              'Real delivery apps manage Food, Drinks, and Desserts inside a structured Menu module so restaurants can update prices, toggle item availability, or swap menus without touching core restaurant records. Using categorized ArrayLists inside Menu avoids unrealistic class hierarchies (like FoodItem -> Pizza -> CheesePizza) while staying 100% authentic.',
+            qa: [
+              {
+                q: 'Why is Menu connected to Restaurant via Composition (◆) instead of Inheritance?',
+                a: 'A Restaurant IS-NOT a Menu—a Restaurant HAS-A Menu (and strictly owns its lifecycle). If a Restaurant leaves the platform, its Menu disappears with it. In UML, that whole-part lifecycle ownership is Composition (filled black diamond on Restaurant).'
+              },
+              {
+                q: 'Why didn’t you make Food, Drink, and Dessert subclasses of Menu?',
+                a: 'Because "Food" is NOT a type of "Menu"—it is a category of items listed inside a Menu! Making Food/Drink/Dessert subclasses of Menu would violate the Liskov Substitution Principle and create unrealistic dead-end classes. Storing foodItems, drinkItems, and dessertItems as ArrayLists inside Menu is clean, realistic OOP.'
+              },
+              {
+                q: 'How does Order get prices from Menu without creating dead code?',
+                a: 'Order.addOrderItem(String itemName) calls restaurant.getMenu().getItemPrice(itemName), adds the item name to orderedItems, and increments subtotal via setSubtotal(). That creates a real UML Dependency (Order - - > Menu labeled <<uses>> prices) and guarantees 100% active usage.'
+              },
+              {
+                q: 'How does addItem() demonstrate overloading inside Menu?',
+                a: 'addItem(category, itemName, price) adds an available item directly to foodItems, drinkItems, or dessertItems and registers its price. The 4-parameter overload addItem(category, itemName, price, isAvailable) checks availability first so out-of-stock dishes aren’t listed for checkout.'
+              },
+              {
+                q: 'Why are getTotalItemCount() and getCategorySummary() included?',
+                a: 'Restaurant.getRestaurantInfo() calls menu.getCategorySummary() (which internally uses getTotalItemCount() plus the sizes of foodItems, drinkItems, and dessertItems) to display lines like "12 items (5 Food, 4 Drinks, 3 Desserts)" on Order summaries.'
+              }
+            ],
+            overrides: [],
+            overloads: [
+              {
+                name: 'addItem(...)',
+                explanation: 'Two overloaded addItem signatures: a quick 3-argument version for active items, and a 4-argument version with an availability guard for real-time kitchen stock control.',
+                code: `<span class="jc-cm">// Overload 1: Add available item by category ("FOOD", "DRINK", "DESSERT")</span>
+<span class="jc-kw">public void</span> addItem(<span class="jc-type">String</span> category, <span class="jc-type">String</span> itemName, <span class="jc-kw">double</span> price) {
+    <span class="jc-kw">if</span> (category.equalsIgnoreCase(<span class="jc-str">"FOOD"</span>)) foodItems.add(itemName);
+    <span class="jc-kw">else if</span> (category.equalsIgnoreCase(<span class="jc-str">"DRINK"</span>)) drinkItems.add(itemName);
+    <span class="jc-kw">else if</span> (category.equalsIgnoreCase(<span class="jc-str">"DESSERT"</span>)) dessertItems.add(itemName);
+    itemPrices.put(itemName, price);
+}
+
+<span class="jc-cm">// Overload 2: Availability-checked menu registration</span>
+<span class="jc-kw">public void</span> addItem(<span class="jc-type">String</span> category, <span class="jc-type">String</span> itemName, <span class="jc-kw">double</span> price, <span class="jc-kw">boolean</span> isAvailable) {
+    <span class="jc-kw">if</span> (isAvailable) {
+        addItem(category, itemName, price);
+    }
+}`
+              }
+            ],
+            superConstructor: null,
+            superMethods: null,
+            superNote: 'Menu is a composed entity owned by Restaurant (Composition ◆). It does not participate in the 3-level Order inheritance chain.',
+            encapsulation: [
+              { mod: '-', name: 'menuId', type: 'String', why: 'Immutable catalog identifier.', gs: 'Getter only', rule: 'Non-empty unique menu ID.' },
+              { mod: '-', name: 'foodItems', type: 'ArrayList<String>', why: 'Protects main course list from null corruption.', gs: 'Getter & Setter', rule: 'Initialized empty; setter rejects null.' },
+              { mod: '-', name: 'drinkItems', type: 'ArrayList<String>', why: 'Protects beverage list independently.', gs: 'Getter & Setter', rule: 'Initialized empty; setter rejects null.' },
+              { mod: '-', name: 'dessertItems', type: 'ArrayList<String>', why: 'Protects dessert catalog independently.', gs: 'Getter & Setter', rule: 'Initialized empty; setter rejects null.' },
+              { mod: '-', name: 'itemPrices', type: 'HashMap<String, Double>', why: 'Internal pricing dictionary; only mutated via validated addItem().', gs: 'Read via getItemPrice()', rule: 'Price must be > 0.0.' }
+            ],
+            traceability: [
+              { member: '- menuId / getMenuId()', usedBy: 'Menu.getCategorySummary() — labels catalog ID in merchant info.' },
+              { member: '- foodItems / drinkItems / dessertItems (getters & setters)', usedBy: 'Populated by addItem(...), counted in getTotalItemCount(), and formatted in getCategorySummary().' },
+              { member: '- itemPrices / getItemPrice(itemName)', usedBy: 'Order.addOrderItem(itemName) via restaurant.getMenu().getItemPrice(itemName) to compute real order subtotals.' },
+              { member: '+ getTotalItemCount() & getCategorySummary()', usedBy: 'Restaurant.getRestaurantInfo() — embeds live menu breakdown into Order.getOrderSummary().' }
+            ]
+          },
+
+          Order: {
+            title: '<<abstract>> Order',
+            badge: `Level 1 — Abstract Parent (${isV1 ? 'M4' : 'M3'})`,
+            badgeStyle: 'background:#e0e7ff; color:#3730a3; border:1px solid #c7d2fe;',
+            pitch:
+              '"Order is Level 1 of our 3-level inheritance hierarchy and is declared abstract because a generic order cannot compute its final bill without knowing its fulfillment type (standard delivery vs priority delivery). It holds core state—orderId, subtotal, protected status, customer, restaurant, and orderedItems—defines the abstract contract calculateTotal(), and provides overloaded applyDiscount() methods."',
+            rationale:
+              isV1
+                ? 'Order acts as the polymorphic parent contract for all order types. In Version 1, its addOrderItem(itemName) method looks up unit prices via restaurant.getMenu().getItemPrice(itemName) (creating the dashed <<uses>> dependency to Menu) and safely updates subtotal via setSubtotal().'
+                : 'Order acts as the polymorphic parent contract for all order types. In Version 2, its addOrderItem(itemName) method fetches unit prices directly via restaurant.getItemPrice(itemName) and updates subtotal via setSubtotal(), keeping all 5 classes tightly integrated.',
+            qa: [
+              {
+                q: 'Why is Order an abstract class? What happens if someone writes new Order(...)?',
+                a: 'Order is abstract because it represents an incomplete concept: every real order must calculate a final total (calculateTotal()), yet the formula depends on whether delivery fees or priority surcharges apply. If someone tries to execute new Order(...), the Java compiler immediately throws a compile-time error ("Order is abstract; cannot be instantiated").'
+              },
+              {
+                q: 'How does applyDiscount() demonstrate compile-time polymorphism (overloading)?',
+                a: 'Order defines two applyDiscount methods with the same name but different parameter signatures: applyDiscount(double flatAmount) subtracts a fixed cash voucher (e.g., $5 off), while applyDiscount(String promoCode, double pct) validates a promo code and deducts a percentage. Java picks the right overload at compile time based on arguments.'
+              },
+              {
+                q: 'Why is status # protected while subtotal is - private?',
+                a: 'subtotal is strictly private (-) so subclasses must go through setSubtotal() where we enforce subtotal >= 0 (preventing negative bills). By contrast, status is # protected because subclasses like DeliveryOrder directly govern lifecycle transitions ("PREPARING" → "OUT_FOR_DELIVERY") as core fulfillment behavior.'
+              },
+              {
+                q: 'Can an abstract class have a constructor if you cannot instantiate it?',
+                a: 'Yes! That is a classic Java viva question. Although you cannot call new Order(...) directly, Order’s constructor is essential so subclasses (like DeliveryOrder) can call super(id, cust, rest, sub) to initialize private parent fields cleanly.'
+              },
+              {
+                q: 'How does Order.addOrderItem(itemName) connect to the Menu design?',
+                a: isV1
+                  ? 'In Version 1, addOrderItem(itemName) fetches the live price via restaurant.getMenu().getItemPrice(itemName), appends itemName to orderedItems, and updates the bill via setSubtotal(getSubtotal() + price).'
+                  : 'In Version 2, addOrderItem(itemName) fetches the live price via restaurant.getItemPrice(itemName), appends itemName to orderedItems, and updates the bill via setSubtotal(getSubtotal() + price).'
+              }
+            ],
+            overrides: [],
+            overloads: [
+              {
+                name: 'applyDiscount(...)',
+                explanation: 'Two compile-time overloaded discount methods that validate inputs and update subtotal via setSubtotal() so negative totals are impossible.',
+                code: `<span class="jc-cm">// Overload 1: Flat cash voucher (e.g., $5.00 off)</span>
+<span class="jc-kw">public void</span> applyDiscount(<span class="jc-kw">double</span> flatAmount) {
+    <span class="jc-kw">if</span> (flatAmount &gt; 0) {
+        setSubtotal(Math.max(0, getSubtotal() - flatAmount));
+    }
+}
+
+<span class="jc-cm">// Overload 2: Percentage promo code (e.g., "SAVE20", 20.0)</span>
+<span class="jc-kw">public void</span> applyDiscount(<span class="jc-type">String</span> promoCode, <span class="jc-kw">double</span> pct) {
+    <span class="jc-kw">if</span> (promoCode != <span class="jc-kw">null</span> &amp;&amp; !promoCode.isBlank() &amp;&amp; pct &gt; 0 &amp;&amp; pct &lt;= 50) {
+        setSubtotal(getSubtotal() * (1.0 - pct / 100.0));
+    }
+}
+
+<span class="jc-cm">// Abstract contract implemented by Level 2 &amp; Level 3 subclasses</span>
+<span class="jc-kw">public abstract double</span> calculateTotal();`
+              }
+            ],
+            superConstructor: null,
+            superMethods: null,
+            superNote: 'Order is the Level 1 root parent of the 3-level hierarchy. DeliveryOrder calls Order’s constructor and methods via super(...), super.applyDiscount(...), and super.getOrderSummary().',
+            encapsulation: [
+              { mod: '-', name: 'orderId', type: 'String', why: 'Immutable receipt/tracking identifier.', gs: 'Getter only', rule: 'Non-empty unique ID.' },
+              { mod: '-', name: 'subtotal', type: 'double', why: 'Financial figure; must pass through setter validation.', gs: 'Getter & Setter', rule: 'Enforces subtotal >= 0.0.' },
+              { mod: '#', name: 'status', type: 'String', why: 'Protected so delivery subclasses can coordinate order lifecycle transitions.', gs: 'Getter & Setter', rule: 'Starts as "PREPARING"; valid state strings only.' },
+              { mod: '-', name: 'customer', type: 'Customer', why: 'Immutable association to the ordering user.', gs: 'Getter only', rule: 'Non-null Customer object.' },
+              { mod: '-', name: 'restaurant', type: 'Restaurant', why: 'Immutable association to fulfilling merchant.', gs: 'Getter only', rule: 'Non-null Restaurant object.' },
+              { mod: '-', name: 'orderedItems', type: 'ArrayList<String>', why: 'Encapsulates items added to cart; only mutated via addOrderItem().', gs: 'Getter only', rule: 'Populated via validated addOrderItem(itemName).' }
+            ],
+            traceability: [
+              { member: '+ Order(...) constructor', usedBy: 'DeliveryOrder constructor via super(id, cust, rest, sub).' },
+              { member: '- orderId / getOrderId()', usedBy: 'DeliveryOrder.getOrderSummary() builds tracking code "TRK-" + super.getOrderId().' },
+              { member: '- subtotal / getSubtotal() / setSubtotal()', usedBy: 'DeliveryOrder.calculateTotal() & DeliveryOrder.applyDiscount(flatAmount) for excess voucher rollover.' },
+              { member: '# status / getStatus() / setStatus()', usedBy: 'DeliveryOrder.dispatchOrder() verifies "PREPARING" and transitions to "OUT_FOR_DELIVERY".' },
+              { member: '- customer / getCustomer()', usedBy: 'DeliveryOrder constructor (fallback address) & DeliveryOrder.dispatchOrder() (customer name & phone).' },
+              { member: '- restaurant / getRestaurant()', usedBy: `Order.addOrderItem() (${isV1 ? 'restaurant.getMenu().getItemPrice()' : 'restaurant.getItemPrice()'}) & DeliveryOrder.estimateDeliveryTime() (prepTimeMinutes).` },
+              { member: '- orderedItems / getOrderedItems() / addOrderItem()', usedBy: 'Order.getOrderSummary() lists ordered food/drink/dessert items on every subclass receipt.' },
+              { member: '+ calculateTotal() {abstract}', usedBy: 'Implemented in DeliveryOrder and overridden again in PriorityDeliveryOrder.' },
+              { member: '+ applyDiscount(...) & getOrderSummary()', usedBy: 'Overridden in DeliveryOrder and PriorityDeliveryOrder using explicit super.* calls.' }
+            ]
+          },
+
+          DeliveryOrder: {
+            title: 'DeliveryOrder',
+            badge: `Level 2 — Child of Order (${isV1 ? 'M5' : 'M4'})`,
+            badgeStyle: 'background:#d1fae5; color:#065f46; border:1px solid #a7f3d0;',
+            pitch:
+              '"DeliveryOrder is Level 2 of our 3-level inheritance chain, extending abstract Order to model standard courier delivery. It concretely implements calculateTotal(), overrides both applyDiscount() methods and getOrderSummary() using super, introduces overloaded estimateDeliveryTime() methods driven by Restaurant prep time, and dispatches orders via dispatchOrder()."',
+            rationale:
+              'In Uber Eats or foodpanda, a standard delivery order adds a drop-off address, courier fee, ETA calculation (with peak-hour surge awareness), and courier dispatch notifications—all while reusing Order’s base subtotal, items, and summary via super instead of duplicating code.',
+            qa: [
+              {
+                q: 'How exactly does method overriding work in calculateTotal() and applyDiscount()?',
+                a: 'Overriding means DeliveryOrder defines a method with the EXACT same name, return type, and parameter list as Order, marked with @Override. In calculateTotal(), we fulfill Order’s abstract contract by returning super.getSubtotal() + deliveryFee. In applyDiscount(flatAmount), if a voucher exceeds the food subtotal, we zero the subtotal and apply the leftover credit to deliveryFee; otherwise we delegate to super.applyDiscount(flatAmount).'
+              },
+              {
+                q: 'What is the difference between overriding and overloading inside DeliveryOrder?',
+                a: 'Overriding happens ACROSS parent-child classes with identical signatures (runtime polymorphism)—e.g., DeliveryOrder.getOrderSummary() overrides Order.getOrderSummary(). Overloading happens WITHIN the same class with different parameter lists (compile-time polymorphism)—e.g., estimateDeliveryTime(double distanceKm) vs estimateDeliveryTime(double distKm, boolean isPeakHour).'
+              },
+              {
+                q: 'Why do we call super(...) in the constructor AND super.getOrderSummary() in the method?',
+                a: 'super(id, cust, rest, sub) is mandatory constructor chaining so the parent Order class initializes its private fields (orderId, subtotal, customer, restaurant). Calling super.getOrderSummary() inside the overridden method reuses the parent’s formatted receipt header so we only append delivery-specific lines (tracking ID, address, fee).'
+              },
+              {
+                q: 'Why is deliveryFee # protected while deliveryAddress is - private?',
+                a: 'deliveryAddress is strictly private (-) so rerouting must go through setDeliveryAddress() validation. deliveryFee is # protected because Level 3 subclass PriorityDeliveryOrder directly coordinates fee caps and VIP fee waivers with its parent courier fee.'
+              },
+              {
+                q: 'How does dynamic dispatch (runtime polymorphism) work if we write Order o = new DeliveryOrder(...)?',
+                a: 'Even though the reference type is Order, Java inspects the actual runtime object (DeliveryOrder) and executes DeliveryOrder’s overridden calculateTotal() and getOrderSummary() automatically.'
+              }
+            ],
+            overrides: [
+              {
+                name: 'calculateTotal() : double',
+                parentSig: 'Order: public abstract double calculateTotal()',
+                childSig: 'DeliveryOrder: @Override public double calculateTotal()',
+                explanation: 'Implements the abstract parent contract by adding courier deliveryFee to the parent’s validated subtotal.',
+                code: `<span class="jc-ann">@Override</span>
+<span class="jc-kw">public double</span> calculateTotal() {
+    <span class="jc-kw">return</span> <span class="jc-sup">super</span>.getSubtotal() + <span class="jc-kw">this</span>.deliveryFee;
+}`
+              },
+              {
+                name: 'applyDiscount(...) (Both Overloads)',
+                parentSig: 'Order: applyDiscount(double) & applyDiscount(String, double)',
+                childSig: 'DeliveryOrder: @Override both signatures with deliveryFee logic',
+                explanation: 'Extends flat vouchers to spill excess credit onto deliveryFee, and recognizes "FREEDEL" promo code to waive deliveryFee completely.',
+                code: `<span class="jc-ann">@Override</span>
+<span class="jc-kw">public void</span> applyDiscount(<span class="jc-kw">double</span> flatAmount) {
+    <span class="jc-kw">if</span> (flatAmount &gt; <span class="jc-sup">super</span>.getSubtotal()) {
+        <span class="jc-kw">double</span> leftover = flatAmount - <span class="jc-sup">super</span>.getSubtotal();
+        <span class="jc-sup">super</span>.setSubtotal(0);
+        setDeliveryFee(Math.max(0, deliveryFee - leftover));
+    } <span class="jc-kw">else</span> {
+        <span class="jc-sup">super</span>.applyDiscount(flatAmount);
+    }
+}
+
+<span class="jc-ann">@Override</span>
+<span class="jc-kw">public void</span> applyDiscount(<span class="jc-type">String</span> promoCode, <span class="jc-kw">double</span> pct) {
+    <span class="jc-kw">if</span> (<span class="jc-str">"FREEDEL"</span>.equalsIgnoreCase(promoCode)) {
+        setDeliveryFee(0);
+    } <span class="jc-kw">else</span> {
+        <span class="jc-sup">super</span>.applyDiscount(promoCode, pct);
+    }
+}`
+              },
+              {
+                name: 'getOrderSummary() : String',
+                parentSig: 'Order: public String getOrderSummary()',
+                childSig: 'DeliveryOrder: @Override public String getOrderSummary()',
+                explanation: 'Appends tracking code ("TRK-" + orderId), drop-off address, and courier fee onto the parent receipt string.',
+                code: `<span class="jc-ann">@Override</span>
+<span class="jc-kw">public</span> <span class="jc-type">String</span> getOrderSummary() {
+    <span class="jc-kw">return</span> <span class="jc-sup">super</span>.getOrderSummary()
+        + <span class="jc-str">"\\nTracking: TRK-"</span> + <span class="jc-sup">super</span>.getOrderId()
+        + <span class="jc-str">" | Address: "</span> + deliveryAddress
+        + <span class="jc-str">" | Delivery Fee: $"</span> + deliveryFee;
+}`
+              }
+            ],
+            overloads: [
+              {
+                name: 'estimateDeliveryTime(...)',
+                explanation: 'Overloaded ETA calculator: 1-param version uses kitchen prep time + travel time; 2-param version adds a 15-minute peak-hour buffer.',
+                code: `<span class="jc-cm">// Overload 1: Standard off-peak ETA</span>
+<span class="jc-kw">public int</span> estimateDeliveryTime(<span class="jc-kw">double</span> distanceKm) {
+    <span class="jc-kw">return</span> <span class="jc-sup">super</span>.getRestaurant().getPrepTimeMinutes() + (<span class="jc-kw">int</span>) Math.round(distanceKm * 4);
+}
+
+<span class="jc-cm">// Overload 2: Peak-hour surge ETA</span>
+<span class="jc-kw">public int</span> estimateDeliveryTime(<span class="jc-kw">double</span> distKm, <span class="jc-kw">boolean</span> isPeakHour) {
+    <span class="jc-kw">return</span> estimateDeliveryTime(distKm) + (isPeakHour ? 15 : 0);
+}`
+              }
+            ],
+            superConstructor: 'DeliveryOrder(id, cust, rest, sub, addr, fee) invokes super(id, cust, rest, sub) as its first statement, then falls back to super.getCustomer().getDefaultAddress() if addr is blank.',
+            superMethods: [
+              'super.getSubtotal() & super.setSubtotal(0) in calculateTotal() and applyDiscount(flatAmount).',
+              'super.applyDiscount(...) in both overridden discount methods.',
+              'super.getOrderSummary() & super.getOrderId() in getOrderSummary().',
+              'super.getRestaurant().getPrepTimeMinutes() in estimateDeliveryTime(distanceKm).',
+              'super.getStatus(), super.setStatus("OUT_FOR_DELIVERY"), and super.getCustomer() in dispatchOrder().'
+            ],
+            encapsulation: [
+              { mod: '-', name: 'deliveryAddress', type: 'String', why: 'Drop-off pin protected from blank strings.', gs: 'Getter & Setter', rule: 'Falls back to customer.getDefaultAddress() if blank.' },
+              { mod: '#', name: 'deliveryFee', type: 'double', why: 'Protected so PriorityDeliveryOrder can enforce combined fee caps & VIP waivers.', gs: 'Getter & Setter', rule: 'Enforces deliveryFee >= 0.0.' }
+            ],
+            traceability: [
+              { member: '+ DeliveryOrder(...) constructor', usedBy: 'PriorityDeliveryOrder constructor via super(id, c, r, sub, addr, fee).' },
+              { member: '- deliveryAddress / getDeliveryAddress() / setDeliveryAddress()', usedBy: 'PriorityDeliveryOrder.dispatchOrder() locks rider to super.getDeliveryAddress(); reroutePriorityDelivery() updates pin via super.setDeliveryAddress().' },
+              { member: '# deliveryFee / getDeliveryFee() / setDeliveryFee()', usedBy: 'PriorityDeliveryOrder.calculateTotal() reads super.getDeliveryFee() for cap logic; "PRIORITY_VIP" calls super.setDeliveryFee(0).' },
+              { member: '+ calculateTotal() / applyDiscount(...) / getOrderSummary()', usedBy: 'All 4 overridden again in PriorityDeliveryOrder with super.* chaining.' },
+              { member: '+ estimateDeliveryTime(...) (both overloads)', usedBy: 'Both overridden in PriorityDeliveryOrder via super.estimateDeliveryTime(...) to subtract direct-routing time.' },
+              { member: '+ dispatchOrder()', usedBy: 'Overridden in PriorityDeliveryOrder via super.dispatchOrder() before locking dedicatedRiderName.' }
+            ]
+          },
+
+          PriorityDeliveryOrder: {
+            title: 'PriorityDeliveryOrder',
+            badge: `Level 3 — Sub-Child of DeliveryOrder (${isV1 ? 'M6' : 'M5'})`,
+            badgeStyle: 'background:#ede9fe; color:#5b21b6; border:1px solid #ddd6fe;',
+            pitch:
+              '"PriorityDeliveryOrder is Level 3 of our 3-level inheritance chain, extending DeliveryOrder just like Uber Eats Priority or foodpanda Priority. It adds a private priorityFee and dedicatedRiderName, overrides 7 inherited methods using super chaining all the way up to Order, overloads calculateTotal(double riderTip) for tipping, and supports live mid-delivery rerouting."',
+            rationale:
+              'Priority delivery is a genuine real-world tier on every modern food delivery platform: riders go straight to the customer without stacked multi-order stops (cutting ETA), customers pay a priority surcharge (capped with deliveryFee), can tip the rider, and can update their drop-off pin mid-route.',
+            qa: [
+              {
+                q: 'How does this prove a true 3-level inheritance chain?',
+                a: 'Level 1 is abstract Order, Level 2 is DeliveryOrder (extends Order), and Level 3 is PriorityDeliveryOrder (extends DeliveryOrder). A PriorityDeliveryOrder IS-A DeliveryOrder AND IS-A Order, inheriting attributes and methods across all three tiers with zero dead code.'
+              },
+              {
+                q: 'How can calculateTotal() be BOTH overridden AND overloaded in the same class?',
+                a: 'Great viva question! calculateTotal() (0 parameters) OVERRIDES DeliveryOrder.calculateTotal() to add priorityFee via super.calculateTotal(). Meanwhile, calculateTotal(double riderTip) (1 parameter) OVERLOADS calculateTotal() inside PriorityDeliveryOrder so checkout can optionally include a rider tip.'
+              },
+              {
+                q: 'How does super.calculateTotal() chain all the way up to Order?',
+                a: 'When PriorityDeliveryOrder.calculateTotal() calls super.calculateTotal(), it runs DeliveryOrder.calculateTotal(), which in turn calls super.getSubtotal() on Level 1 Order! Similarly, constructor super(...) chains PriorityDeliveryOrder → DeliveryOrder → Order.'
+              },
+              {
+                q: 'Why did you include reroutePriorityDelivery(newAddr, extraFee)?',
+                a: 'It models a realistic premium perk (live address change mid-delivery) AND proves zero dead code on Level 2 by actively invoking super.setDeliveryAddress(newAddr) alongside this.setPriorityFee(...).'
+              },
+              {
+                q: 'How does PriorityDeliveryOrder override estimateDeliveryTime() for both overloads?',
+                a: 'Direct non-stacked routing saves ~10 minutes: estimateDeliveryTime(distKm) calls super.estimateDeliveryTime(distKm) - 10 (clamped at minimum 10 mins), and estimateDeliveryTime(distKm, isPeak) calls super.estimateDeliveryTime(distKm, isPeak) while cutting the peak delay in half.'
+              },
+              {
+                q: 'What happens if a customer uses promo code "PRIORITY_VIP"?',
+                a: 'Our overridden applyDiscount(String promoCode, double pct) intercepts "PRIORITY_VIP", sets priorityFee = 0, and calls super.setDeliveryFee(0) to waive all delivery charges; any other promo code delegates to super.applyDiscount(promoCode, pct).'
+              }
+            ],
+            overrides: [
+              {
+                name: 'calculateTotal() : double',
+                parentSig: 'DeliveryOrder: public double calculateTotal()',
+                childSig: 'PriorityDeliveryOrder: @Override public double calculateTotal()',
+                explanation: 'Chains to super.calculateTotal() (which reads Order.subtotal + DeliveryOrder.deliveryFee) and adds priorityFee with a combined fee cap.',
+                code: `<span class="jc-ann">@Override</span>
+<span class="jc-kw">public double</span> calculateTotal() {
+    <span class="jc-kw">double</span> combinedFee = <span class="jc-sup">super</span>.getDeliveryFee() + <span class="jc-kw">this</span>.priorityFee;
+    <span class="jc-kw">double</span> cappedExtra = Math.min(combinedFee, 12.0) - <span class="jc-sup">super</span>.getDeliveryFee();
+    <span class="jc-kw">return</span> <span class="jc-sup">super</span>.calculateTotal() + Math.max(0, cappedExtra);
+}`
+              },
+              {
+                name: 'applyDiscount(String promoCode, double pct)',
+                parentSig: 'DeliveryOrder: public void applyDiscount(String, double)',
+                childSig: 'PriorityDeliveryOrder: @Override with "PRIORITY_VIP" waiver',
+                explanation: 'Waives both priorityFee and parent deliveryFee for VIP promos, otherwise chains to super.applyDiscount().',
+                code: `<span class="jc-ann">@Override</span>
+<span class="jc-kw">public void</span> applyDiscount(<span class="jc-type">String</span> promoCode, <span class="jc-kw">double</span> pct) {
+    <span class="jc-kw">if</span> (<span class="jc-str">"PRIORITY_VIP"</span>.equalsIgnoreCase(promoCode)) {
+        setPriorityFee(0);
+        <span class="jc-sup">super</span>.setDeliveryFee(0);
+    } <span class="jc-kw">else</span> {
+        <span class="jc-sup">super</span>.applyDiscount(promoCode, pct);
+    }
+}`
+              },
+              {
+                name: 'estimateDeliveryTime(...) & dispatchOrder()',
+                parentSig: 'DeliveryOrder: estimateDeliveryTime(double), estimateDeliveryTime(double, boolean), dispatchOrder()',
+                childSig: 'PriorityDeliveryOrder: @Override all 3 with direct-route logic',
+                explanation: 'Reduces parent ETA for non-stacked express routing and locks dedicatedRiderName directly onto super.getDeliveryAddress().',
+                code: `<span class="jc-ann">@Override</span>
+<span class="jc-kw">public int</span> estimateDeliveryTime(<span class="jc-kw">double</span> distKm) {
+    <span class="jc-kw">return</span> Math.max(10, <span class="jc-sup">super</span>.estimateDeliveryTime(distKm) - 10);
+}
+
+<span class="jc-ann">@Override</span>
+<span class="jc-kw">public void</span> dispatchOrder() {
+    <span class="jc-sup">super</span>.dispatchOrder();
+    System.out.println(<span class="jc-str">"Direct Rider: "</span> + dedicatedRiderName
+        + <span class="jc-str">" -&gt; "</span> + <span class="jc-sup">super</span>.getDeliveryAddress());
+}`
+              }
+            ],
+            overloads: [
+              {
+                name: 'calculateTotal(double riderTip) : double',
+                explanation: 'Overloads the overridden zero-arg calculateTotal() so users can add a validated driver tip while reusing the capped billing logic.',
+                code: `<span class="jc-cm">// Overloaded alongside @Override calculateTotal()</span>
+<span class="jc-kw">public double</span> calculateTotal(<span class="jc-kw">double</span> riderTip) {
+    <span class="jc-kw">return</span> <span class="jc-kw">this</span>.calculateTotal() + Math.max(0, riderTip);
+}`
+              }
+            ],
+            superConstructor: 'PriorityDeliveryOrder(id, c, r, sub, addr, fee, pFee, riderName) calls super(id, c, r, sub, addr, fee), chaining upward through DeliveryOrder into Order.',
+            superMethods: [
+              'super.calculateTotal() & super.getDeliveryFee() in calculateTotal().',
+              'super.applyDiscount(...) & super.setDeliveryFee(0) in both applyDiscount overrides.',
+              'super.getOrderSummary() in getOrderSummary().',
+              'super.estimateDeliveryTime(distKm) & super.estimateDeliveryTime(distKm, isPeak) in both ETA overrides.',
+              'super.dispatchOrder() & super.getDeliveryAddress() in dispatchOrder().',
+              'super.setDeliveryAddress(newAddr) in reroutePriorityDelivery().'
+            ],
+            encapsulation: [
+              { mod: '-', name: 'priorityFee', type: 'double', why: 'Private surcharge protected against negative fees.', gs: 'Getter & Setter', rule: 'Enforces priorityFee >= 0.0.' },
+              { mod: '-', name: 'dedicatedRiderName', type: 'String', why: 'Private courier assignment string.', gs: 'Getter & Setter', rule: 'Rejects null or blank rider names.' }
+            ],
+            traceability: [
+              { member: '- priorityFee / getPriorityFee() / setPriorityFee()', usedBy: 'calculateTotal(), both applyDiscount() overrides, getOrderSummary(), and reroutePriorityDelivery().' },
+              { member: '- dedicatedRiderName / getDedicatedRiderName() / setDedicatedRiderName()', usedBy: 'dispatchOrder() (direct-route lock) & getOrderSummary() (prints assigned express courier).' },
+              { member: '+ calculateTotal() & calculateTotal(riderTip)', usedBy: 'Checkout billing (with or without rider gratuity); 1-arg delegates to 0-arg override.' },
+              { member: '+ reroutePriorityDelivery(newAddr, extraFee)', usedBy: 'Live drop-off rerouting; calls super.setDeliveryAddress(newAddr) + setPriorityFee().' }
+            ]
+          }
+        };
+
+        return docs[classId];
+      }
+
+      /* -----------------------------------------------------------------------
+         3. APPLICATION STATE & PERSISTED EDITABLE MEMBER NAMES
+         ----------------------------------------------------------------------- */
+      const state = {
+        version: 'v1', // 'v1' (6 classes) | 'v2' (5 classes)
+        filter: 'all', // 'all' | 'abstract' | 'overrides' | 'overloaded' | 'super' | 'chain'
+        classicBW: false,
+        zoom: 1,
+        savedZoomBeforePrint: 1,
+        selectedClass: null,
+        activeDrawerTab: 'viva', // 'viva' | 'oop' | 'encapsulation' | 'traceability'
+        members: {
+          v1: {
+            Customer: '[Member 1 Name]',
+            Restaurant: '[Member 2 Name]',
+            Menu: '[Member 3 Name]',
+            Order: '[Member 4 Name]',
+            DeliveryOrder: '[Member 5 Name]',
+            PriorityDeliveryOrder: '[Member 6 Name]',
+          },
+          v2: {
+            Customer: '[Member 1 Name]',
+            Restaurant: '[Member 2 Name]',
+            Order: '[Member 3 Name]',
+            DeliveryOrder: '[Member 4 Name]',
+            PriorityDeliveryOrder: '[Member 5 Name]',
+          },
+        },
+      };
+
+      /* DOM References */
+      const canvasEl = document.getElementById('diagram-canvas');
+      const svgEl = document.getElementById('uml-connectors');
+      const topEntitiesHost = document.getElementById('top-entities-row');
+      const spineCardsHost = document.getElementById('spine-cards-host');
+      const zoomWrapperEl = document.getElementById('zoom-wrapper');
+      const zoomSpacerEl = document.getElementById('zoom-spacer');
+      const zoomReadoutEl = document.getElementById('zoom-readout');
+      const headerSubtitleEl = document.getElementById('header-subtitle');
+      const metaMembersNumEl = document.getElementById('meta-members-num');
+      const metaClassesNumEl = document.getElementById('meta-classes-num');
+      const metaMemberListEl = document.getElementById('meta-member-list');
+      const verificationListEl = document.getElementById('verification-list');
+      const filterCountEl = document.getElementById('filter-match-count');
+
+      const inspectorDrawer = document.getElementById('inspector-drawer');
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      const inspectorTitle = document.getElementById('inspector-title');
+      const inspectorBadge = document.getElementById('inspector-badge');
+      const inspectorVersionChip = document.getElementById('inspector-version-chip');
+      const inspectorMember = document.getElementById('inspector-member');
+      const inspectorBody = document.getElementById('inspector-body');
+      const drawerJumpButtons = document.getElementById('drawer-jump-buttons');
+
+      const vivaModalOverlay = document.getElementById('viva-modal-overlay');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
+      }
+
+      /* -----------------------------------------------------------------------
+         4. RENDER UML CLASS CARDS & METADATA PER ACTIVE VERSION
+         ----------------------------------------------------------------------- */
+      function renderVisSymbol(vis) {
+        if (vis === '-') return '<span class="vis-priv">-</span>';
+        if (vis === '#') return '<span class="vis-prot">#</span>';
+        return '<span class="vis-pub">+</span>';
+      }
+
+      function renderMethodTags(tags) {
+        if (!tags || !tags.length) return '';
+        const labels = {
+          abstract: '{abstract}',
+          overrides: '{overrides}',
+          overloaded: '{overloaded}',
+          super: '{uses super}',
+        };
+        return tags
+          .map((t) => `<span class="uml-tag tag-${t}">${labels[t]}</span>`)
+          .join('');
+      }
+
+      function createClassCardHTML(cls) {
+        const attrsHTML = cls.attrs
+          .map((a) => `<div>${renderVisSymbol(a.vis)} ${a.text}</div>`)
+          .join('');
+
+        const methodsHTML = cls.methods
+          .map((m) => {
+            const sig = m.isAbstractMethod
+              ? `<span class="method-abstract-sig">${m.text}</span>`
+              : m.text;
+            return `<div class="uml-method-row" data-tags="${m.tags.join(' ')}">${renderVisSymbol(m.vis)} ${sig}${renderMethodTags(m.tags)}</div>`;
+          })
+          .join('');
+
+        const selectedClass = state.selectedClass === cls.id ? ' is-selected' : '';
+        return `
+          <article
+            id="card-${cls.id}"
+            data-class-id="${cls.id}"
+            data-in-chain="${cls.inChain ? 'true' : 'false'}"
+            tabindex="0"
+            role="button"
+            aria-label="Inspect ${cls.name} class viva documentation"
+            class="uml-card${selectedClass}"
+          >
+            <div class="uml-card-header ${cls.headerClass}">
+              <div>
+                <div class="uml-stereotype">${cls.stereotype}</div>
+                <h2 class="uml-classname${cls.isAbstract ? ' is-abstract' : ''}">${cls.name}</h2>
+              </div>
+              <span class="role-badge ${cls.badgeClass}">${cls.badgeText}</span>
+            </div>
+            <div class="uml-attrs">${attrsHTML}</div>
+            <div class="uml-methods">${methodsHTML}</div>
+          </article>
+        `;
+      }
+
+      function renderDiagram() {
+        const isV1 = state.version === 'v1';
+        const data = getClassesForVersion(state.version);
+
+        // Update canvas layout class
+        canvasEl.classList.toggle('mode-v1', isV1);
+        canvasEl.classList.toggle('mode-v2', !isV1);
+
+        // Update header subtitle & tabs
+        headerSubtitleEl.innerHTML = isV1
+          ? 'Version 1: 6-Class Architecture (Dedicated Menu Class) &bull; 3-Level Inheritance &bull; Click any class card for Viva Defense Inspector'
+          : 'Version 2: 5-Class Architecture (ArrayList Menu inside Restaurant) &bull; 3-Level Inheritance &bull; Click any class card for Viva Defense Inspector';
+
+        document.querySelectorAll('.version-tab').forEach((tab) => {
+          const active = tab.getAttribute('data-version') === state.version;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', String(active));
+        });
+
+        // Render Cards
+        topEntitiesHost.innerHTML = data.topRow.map(createClassCardHTML).join('');
+        spineCardsHost.innerHTML = data.spine.map(createClassCardHTML).join('');
+
+        // Bind card click & keyboard events
+        canvasEl.querySelectorAll('.uml-card').forEach((card) => {
+          const id = card.getAttribute('data-class-id');
+          card.addEventListener('click', () => openInspector(id));
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openInspector(id);
+            }
+          });
+        });
+
+        // Render Right-Side Metadata Note
+        const memberCount = isV1 ? 6 : 5;
+        metaMembersNumEl.textContent = String(memberCount);
+        metaClassesNumEl.textContent = `${memberCount} (Members = Classes)`;
+
+        const assignments = isV1
+          ? [
+              { code: 'M1', id: 'Customer', label: 'Customer' },
+              { code: 'M2', id: 'Restaurant', label: 'Restaurant' },
+              { code: 'M3', id: 'Menu', label: 'Menu' },
+              { code: 'M4', id: 'Order', label: 'Order (Abstract)' },
+              { code: 'M5', id: 'DeliveryOrder', label: 'DeliveryOrder' },
+              { code: 'M6', id: 'PriorityDeliveryOrder', label: 'PriorityDeliveryOrder' },
+            ]
+          : [
+              { code: 'M1', id: 'Customer', label: 'Customer' },
+              { code: 'M2', id: 'Restaurant', label: 'Restaurant' },
+              { code: 'M3', id: 'Order', label: 'Order (Abstract)' },
+              { code: 'M4', id: 'DeliveryOrder', label: 'DeliveryOrder' },
+              { code: 'M5', id: 'PriorityDeliveryOrder', label: 'PriorityDeliveryOrder' },
+            ];
+
+        metaMemberListEl.innerHTML = assignments
+          .map(
+            (a) => `
+            <li>
+              <strong>${a.code}:</strong> ${a.label} &mdash;
+              <span class="editable-member" contenteditable="true" spellcheck="false" data-member-for="${a.id}">${escapeHtml(state.members[state.version][a.id])}</span>
+            </li>`
+          )
+          .join('');
+
+        // Sync edited member names into state & inspector
+        metaMemberListEl.querySelectorAll('.editable-member').forEach((el) => {
+          el.addEventListener('input', () => {
+            const clsId = el.getAttribute('data-member-for');
+            state.members[state.version][clsId] = el.textContent.trim();
+            if (state.selectedClass === clsId) {
+              inspectorMember.textContent = `Assigned Student: ${state.members[state.version][clsId]}`;
+            }
+            requestAnimationFrame(drawConnectors);
+          });
+        });
+
+        // Render Architecture Verification Box
+        verificationListEl.innerHTML = `
+          <li><span class="v-num">1.</span><span><strong>3-Level Inheritance:</strong> Order &larr; DeliveryOrder &larr; PriorityDeliveryOrder</span></li>
+          <li><span class="v-num">2.</span><span><strong>Zero Dead Code:</strong> 100% of parent &amp; entity attributes and methods are actively consumed</span></li>
+          <li><span class="v-num">3.</span><span><strong>Polymorphism:</strong> 7 overridden methods (11 <code>@Override</code> impls) &amp; 5 overloaded method pairs</span></li>
+          <li><span class="v-num">4.</span><span><strong>Abstract Contract:</strong> <code style="font-style:italic;">Order.calculateTotal()</code></span></li>
+          <li><span class="v-num">5.</span><span><strong>Menu Design:</strong> ${
+            isV1
+              ? 'Composition (<code>Restaurant &#9670;&mdash; Menu</code>) + <code>Order - - &gt; Menu</code> prices'
+              : 'Private <code>ArrayList</code> catalogs (Food, Drinks, Desserts) inside <code>Restaurant</code>'
+          }</span></li>
+        `;
+
+        // Re-apply active highlight filter
+        applyFilter(state.filter);
+
+        // Observe cards for layout shifts & redraw SVG connectors
+        observeCards();
+        fitZoomIfNeeded();
+        requestAnimationFrame(drawConnectors);
+
+        // If Inspector is currently open, keep it synced cleanly
+        if (state.selectedClass) {
+          if (!isV1 && state.selectedClass === 'Menu') {
+            openInspector('Restaurant');
+          } else {
+            openInspector(state.selectedClass);
+          }
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      /* -----------------------------------------------------------------------
+         5. DYNAMIC ORTHOGONAL SVG UML CONNECTOR ENGINE
+         ----------------------------------------------------------------------- */
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function svgElCreate(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function getRelBox(el) {
+        const cRect = canvasEl.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        const scale = state.zoom || 1;
+        return {
+          left: (r.left - cRect.left) / scale,
+          right: (r.right - cRect.left) / scale,
+          top: (r.top - cRect.top) / scale,
+          bottom: (r.bottom - cRect.top) / scale,
+          width: r.width / scale,
+          height: r.height / scale,
+          cx: (r.left - cRect.left + r.width / 2) / scale,
+          cy: (r.top - cRect.top + r.height / 2) / scale,
+        };
+      }
+
+      function drawPill(parent, x, y, text, opts = {}) {
+        const { italic = false, stroke = '#475569', textColor = '#111827', fill = '#ffffff' } = opts;
+        const width = Math.max(50, text.length * 6.5 + 16);
+        const height = 21;
+        const g = svgElCreate('g');
+        g.appendChild(
+          svgElCreate('rect', {
+            x: x - width / 2,
+            y: y - height / 2,
+            width,
+            height,
+            rx: state.classicBW ? 2 : 10.5,
+            ry: state.classicBW ? 2 : 10.5,
+            fill,
+            stroke,
+            'stroke-width': 1.2,
+          })
+        );
+        const t = svgElCreate('text', {
+          x,
+          y: y + 3.8,
+          'text-anchor': 'middle',
+          'font-family': '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+          'font-size': 10.5,
+          'font-weight': 700,
+          'font-style': italic ? 'italic' : 'normal',
+          fill: textColor,
+        });
+        t.textContent = text;
+        g.appendChild(t);
+        parent.appendChild(g);
+      }
+
+      function drawMult(parent, x, y, text, anchor = 'start', color = '#111827') {
+        const t = svgElCreate('text', {
+          x,
+          y,
+          'text-anchor': anchor,
+          'font-family': 'ui-monospace, Menlo, Consolas, monospace',
+          'font-size': 11.5,
+          'font-weight': 700,
+          fill: color,
+          stroke: '#ffffff',
+          'stroke-width': 3.5,
+          'paint-order': 'stroke',
+        });
+        t.textContent = text;
+        parent.appendChild(t);
+      }
+
+      function drawInheritance(parent, childBox, parentBox, isChainSpotlight) {
+        const stroke = state.classicBW
+          ? '#000000'
+          : isChainSpotlight
+          ? '#4338ca'
+          : '#111827';
+        const strokeWidth = isChainSpotlight ? 2.5 : 1.9;
+        const x = parentBox.cx;
+        const startY = childBox.top;
+        const tipY = parentBox.bottom + 1;
+        const triH = 14;
+        const triHalfW = 8.5;
+
+        parent.appendChild(
+          svgElCreate('line', {
+            x1: x,
+            y1: startY,
+            x2: x,
+            y2: tipY + triH,
+            stroke,
+            'stroke-width': strokeWidth,
+          })
+        );
+
+        parent.appendChild(
+          svgElCreate('polygon', {
+            points: `${x},${tipY} ${x - triHalfW},${tipY + triH} ${x + triHalfW},${tipY + triH}`,
+            fill: '#ffffff',
+            stroke,
+            'stroke-width': strokeWidth,
+            'stroke-linejoin': 'round',
+          })
+        );
+
+        const midY = (startY + tipY + triH) / 2;
+        drawPill(parent, x, midY, 'extends', {
+          italic: true,
+          stroke,
+          textColor: stroke,
+          fill: isChainSpotlight && !state.classicBW ? '#eef2ff' : '#ffffff',
+        });
+      }
+
+      function drawAssociation(parent, sourceBox, targetBox, side, label, dim) {
+        const stroke = state.classicBW ? '#000000' : '#111827';
+        const g = svgElCreate('g', { opacity: dim ? 0.25 : 1 });
+
+        const startX = sourceBox.cx;
+        const startY = sourceBox.bottom;
+        const endX = side === 'left'
+          ? targetBox.left + targetBox.width * 0.24
+          : targetBox.left + targetBox.width * 0.76;
+        const endY = targetBox.top - 1;
+        const midY = startY + (endY - startY) * 0.52;
+
+        g.appendChild(
+          svgElCreate('path', {
+            d: `M ${startX} ${startY} L ${startX} ${midY} L ${endX} ${midY} L ${endX} ${endY}`,
+            fill: 'none',
+            stroke,
+            'stroke-width': 1.8,
+            'stroke-linejoin': 'round',
+          })
+        );
+
+        // Open V-arrowhead pointing down into Order
+        g.appendChild(
+          svgElCreate('polyline', {
+            points: `${endX - 6},${endY - 9.5} ${endX},${endY} ${endX + 6},${endY - 9.5}`,
+            fill: 'none',
+            stroke,
+            'stroke-width': 1.8,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+          })
+        );
+
+        drawMult(g, side === 'left' ? startX - 9 : startX + 9, startY + 17, '1', side === 'left' ? 'end' : 'start', stroke);
+        drawMult(g, side === 'left' ? endX - 9 : endX + 9, endY - 12, '0..*', side === 'left' ? 'end' : 'start', stroke);
+
+        const labelX = Math.abs(endX - startX) < 30 ? endX : (startX + endX) / 2;
+        drawPill(g, labelX, midY, label, { stroke, textColor: stroke });
+        parent.appendChild(g);
+      }
+
+      function drawComposition(parent, restBox, menuBox, dim) {
+        const stroke = state.classicBW ? '#000000' : '#111827';
+        const g = svgElCreate('g', { opacity: dim ? 0.25 : 1 });
+
+        const y = Math.min(restBox.bottom, menuBox.bottom) - 135;
+        const startX = restBox.right + 1;
+        const endX = menuBox.left - 1;
+        const dW = 16;
+        const dH = 5.8;
+
+        // Filled black diamond on Restaurant (Whole) side
+        g.appendChild(
+          svgElCreate('polygon', {
+            points: `${startX},${y} ${startX + dW / 2},${y - dH} ${startX + dW},${y} ${startX + dW / 2},${y + dH}`,
+            fill: stroke,
+            stroke,
+            'stroke-width': 1.6,
+            'stroke-linejoin': 'round',
+          })
+        );
+
+        // Solid horizontal connector to Menu
+        g.appendChild(
+          svgElCreate('line', {
+            x1: startX + dW,
+            y1: y,
+            x2: endX,
+            y2: y,
+            stroke,
+            'stroke-width': 1.8,
+          })
+        );
+
+        drawMult(g, startX + 18, y - 10, '1', 'start', stroke);
+        drawMult(g, endX - 9, y - 10, '1', 'end', stroke);
+        drawPill(g, (startX + dW + endX) / 2, y + 20, 'owns (composition)', { stroke, textColor: stroke });
+        parent.appendChild(g);
+      }
+
+      function drawDependency(parent, orderBox, menuBox, dim) {
+        const stroke = state.classicBW ? '#000000' : '#334155';
+        const g = svgElCreate('g', { opacity: dim ? 0.25 : 1 });
+
+        // Clean right-angle dashed path: Order right-upper edge -> right to Menu.cx -> straight UP into Menu bottom
+        const startX = orderBox.right + 1;
+        const startY = orderBox.top + 92;
+        const endX = menuBox.cx;
+        const endY = menuBox.bottom + 2;
+
+        g.appendChild(
+          svgElCreate('path', {
+            d: `M ${startX} ${startY} L ${endX} ${startY} L ${endX} ${endY}`,
+            fill: 'none',
+            stroke,
+            'stroke-width': 1.8,
+            'stroke-dasharray': '6 4',
+            'stroke-linejoin': 'round',
+          })
+        );
+
+        // Open V-arrowhead pointing UP into Menu
+        g.appendChild(
+          svgElCreate('polyline', {
+            points: `${endX - 6},${endY + 9.5} ${endX},${endY} ${endX + 6},${endY + 9.5}`,
+            fill: 'none',
+            stroke,
+            'stroke-width': 1.8,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+          })
+        );
+
+        const labelX = (startX + endX) / 2;
+        drawPill(g, labelX, startY, '<<uses>> prices', { italic: true, stroke, textColor: stroke });
+        parent.appendChild(g);
+      }
+
+      function drawConnectors() {
+        try {
+          const customerEl = document.getElementById('card-Customer');
+          const restaurantEl = document.getElementById('card-Restaurant');
+          const menuEl = document.getElementById('card-Menu');
+          const orderEl = document.getElementById('card-Order');
+          const deliveryEl = document.getElementById('card-DeliveryOrder');
+          const priorityEl = document.getElementById('card-PriorityDeliveryOrder');
+
+          if (!customerEl || !restaurantEl || !orderEl || !deliveryEl || !priorityEl) return;
+
+          const w = canvasEl.offsetWidth;
+          const h = canvasEl.offsetHeight;
+          svgEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+          svgEl.setAttribute('width', String(w));
+          svgEl.setAttribute('height', String(h));
+
+          while (svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
+
+          const customerBox = getRelBox(customerEl);
+          const restaurantBox = getRelBox(restaurantEl);
+          const orderBox = getRelBox(orderEl);
+          const deliveryBox = getRelBox(deliveryEl);
+          const priorityBox = getRelBox(priorityEl);
+
+          const isChainSpotlight = state.filter === 'chain';
+          const rootG = svgElCreate('g');
+
+          // Associations: Customer -> Order, Restaurant -> Order
+          drawAssociation(rootG, customerBox, orderBox, 'left', 'places', isChainSpotlight);
+          drawAssociation(rootG, restaurantBox, orderBox, 'right', 'fulfills', isChainSpotlight);
+
+          // Version 1 Composition & Dependency with Menu
+          if (state.version === 'v1' && menuEl) {
+            const menuBox = getRelBox(menuEl);
+            drawComposition(rootG, restaurantBox, menuBox, isChainSpotlight);
+            drawDependency(rootG, orderBox, menuBox, isChainSpotlight);
+          }
+
+          // 3-Level Inheritance Spine: DeliveryOrder -> Order & PriorityDeliveryOrder -> DeliveryOrder
+          drawInheritance(rootG, deliveryBox, orderBox, isChainSpotlight);
+          drawInheritance(rootG, priorityBox, deliveryBox, isChainSpotlight);
+
+          svgEl.appendChild(rootG);
+        } catch (err) {
+          console.error('Connector draw error:', err);
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         6. HIGHLIGHT FILTERS, ZOOM & CLASSIC B&W MODE
+         ----------------------------------------------------------------------- */
+      function applyFilter(filterKey) {
+        state.filter = filterKey;
+
+        document.querySelectorAll('[data-filter-btn]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-filter-btn') === filterKey);
+        });
+
+        const methodRows = canvasEl.querySelectorAll('.uml-method-row');
+
+        // Reset chain spotlight
+        canvasEl.classList.toggle('chain-spotlight', filterKey === 'chain');
+
+        if (filterKey === 'all' || filterKey === 'chain') {
+          canvasEl.classList.remove('filter-active');
+          canvasEl.removeAttribute('data-filter');
+          methodRows.forEach((r) => r.classList.remove('is-match', 'is-dimmed'));
+
+          if (filterKey === 'chain') {
+            filterCountEl.textContent = '3-Level Spine';
+            filterCountEl.classList.add('is-visible');
+          } else {
+            filterCountEl.classList.remove('is-visible');
+          }
+          requestAnimationFrame(drawConnectors);
+          return;
+        }
+
+        canvasEl.classList.add('filter-active');
+        canvasEl.setAttribute('data-filter', filterKey);
+
+        let matches = 0;
+        methodRows.forEach((row) => {
+          const tags = (row.getAttribute('data-tags') || '').split(/\s+/).filter(Boolean);
+          if (tags.includes(filterKey)) {
+            row.classList.add('is-match');
+            row.classList.remove('is-dimmed');
+            matches += 1;
+          } else {
+            row.classList.remove('is-match');
+            row.classList.add('is-dimmed');
+          }
+        });
+
+        filterCountEl.textContent = `${matches} ${matches === 1 ? 'match' : 'matches'}`;
+        filterCountEl.classList.add('is-visible');
+        requestAnimationFrame(drawConnectors);
+      }
+
+      function applyZoom(val) {
+        state.zoom = Math.min(1.35, Math.max(0.45, Math.round(val * 100) / 100));
+        zoomWrapperEl.style.transform = `scale(${state.zoom})`;
+        zoomReadoutEl.textContent = `${Math.round(state.zoom * 100)}%`;
+
+        const scaledW = canvasEl.offsetWidth * state.zoom;
+        const scaledH = canvasEl.offsetHeight * state.zoom;
+        zoomSpacerEl.style.minWidth = `${Math.ceil(scaledW)}px`;
+        zoomSpacerEl.style.minHeight = `${Math.ceil(scaledH)}px`;
+
+        requestAnimationFrame(drawConnectors);
+      }
+
+      function fitZoomIfNeeded() {
+        const availW = window.innerWidth - 56;
+        const canvasW = state.version === 'v1' ? 1620 : 1380;
+        if (availW < canvasW && availW > 420) {
+          applyZoom(Math.max(0.55, Math.min(1, availW / canvasW)));
+        } else {
+          applyZoom(1);
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         7. 4-TAB TEACHER VIVA DEFENSE INSPECTOR DRAWER
+         ----------------------------------------------------------------------- */
+      function openInspector(classId) {
+        const doc = getInspectorDoc(classId, state.version);
+        if (!doc) return;
+
+        state.selectedClass = classId;
+
+        canvasEl.querySelectorAll('.uml-card').forEach((card) => {
+          card.classList.toggle('is-selected', card.getAttribute('data-class-id') === classId);
+        });
+
+        inspectorTitle.textContent = doc.title;
+        inspectorBadge.textContent = doc.badge;
+        inspectorBadge.setAttribute('style', doc.badgeStyle);
+        inspectorVersionChip.textContent =
+          state.version === 'v1' ? 'Version 1 · 6 Classes' : 'Version 2 · 5 Classes';
+
+        const memberName = state.members[state.version][classId] || '';
+        inspectorMember.textContent = memberName ? `Assigned Student: ${memberName}` : '';
+
+        renderJumpButtons();
+        renderInspectorTabContent();
+
+        inspectorDrawer.classList.add('is-open');
+        inspectorDrawer.setAttribute('aria-hidden', 'false');
+        drawerBackdrop.classList.add('is-open');
+      }
+
+      function closeInspector() {
+        state.selectedClass = null;
+        canvasEl.querySelectorAll('.uml-card').forEach((card) => card.classList.remove('is-selected'));
+        inspectorDrawer.classList.remove('is-open');
+        inspectorDrawer.setAttribute('aria-hidden', 'true');
+        drawerBackdrop.classList.remove('is-open');
+      }
+
+      function renderJumpButtons() {
+        const list =
+          state.version === 'v1'
+            ? ['Customer', 'Restaurant', 'Menu', 'Order', 'DeliveryOrder', 'PriorityDeliveryOrder']
+            : ['Customer', 'Restaurant', 'Order', 'DeliveryOrder', 'PriorityDeliveryOrder'];
+
+        const shortLabels = {
+          Customer: 'Customer',
+          Restaurant: 'Restaurant',
+          Menu: 'Menu',
+          Order: 'Order',
+          DeliveryOrder: 'Delivery',
+          PriorityDeliveryOrder: 'Priority',
+        };
+
+        drawerJumpButtons.innerHTML = list
+          .map(
+            (id) =>
+              `<button type="button" class="jump-btn${state.selectedClass === id ? ' is-current' : ''}" data-jump="${id}">${shortLabels[id]}</button>`
+          )
+          .join('');
+
+        drawerJumpButtons.querySelectorAll('[data-jump]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-jump');
+            openInspector(targetId);
+            const card = document.getElementById(`card-${targetId}`);
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+          });
+        });
+      }
+
+      function copyTextSafely(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('20-second spoken pitch copied to clipboard');
+        } catch (e) {
+          showToast('Select the pitch text manually to copy');
+        }
+      }
+
+      function renderInspectorTabContent() {
+        if (!state.selectedClass) return;
+        const doc = getInspectorDoc(state.selectedClass, state.version);
+        if (!doc) return;
+
+        // Sync active tab button styling
+        document.querySelectorAll('[data-drawer-tab]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-drawer-tab') === state.activeDrawerTab);
+        });
+
+        /* TAB 1: VIVA SCRIPT & TEACHER Q&A */
+        if (state.activeDrawerTab === 'viva') {
+          const qaHTML = doc.qa
+            .map(
+              (item, idx) => `
+              <div class="qa-card${idx < 2 ? ' is-open' : ''}">
+                <button type="button" class="qa-question-btn" aria-expanded="${idx < 2 ? 'true' : 'false'}">
+                  <span><span class="qa-q-tag">Q${idx + 1}</span>${item.q}</span>
+                  <span class="qa-chevron">&#9662;</span>
+                </button>
+                <div class="qa-answer">${item.a}</div>
+              </div>`
+            )
+            .join('');
+
+          inspectorBody.innerHTML = `
+            <div class="viva-section">
+              <div class="pitch-box">
+                <div class="pitch-header">
+                  <span class="pitch-label">20-Second Spoken Pitch (Say Aloud to Teacher)</span>
+                  <button type="button" id="copy-pitch-btn" class="copy-pitch-btn">Copy Pitch</button>
+                </div>
+                <p class="pitch-text">${doc.pitch}</p>
+              </div>
+            </div>
+
+            <div class="viva-section">
+              <h3 class="viva-section-title">Real-World Role &amp; Design Rationale</h3>
+              <div class="rationale-box">${doc.rationale}</div>
+            </div>
+
+            <div class="viva-section">
+              <div class="viva-section-title">
+                <span>Likely Teacher Questions &amp; Model Answers (${doc.qa.length})</span>
+                <div class="qa-controls">
+                  <button type="button" id="qa-expand-all" class="qa-mini-btn">Expand All</button>
+                  <button type="button" id="qa-collapse-all" class="qa-mini-btn">Collapse All</button>
+                </div>
+              </div>
+              <div class="qa-list">${qaHTML}</div>
+            </div>
+          `;
+
+          document.getElementById('copy-pitch-btn').addEventListener('click', () => {
+            copyTextSafely(doc.pitch.replace(/^"|"$/g, ''));
+          });
+
+          inspectorBody.querySelectorAll('.qa-question-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const card = btn.closest('.qa-card');
+              const isOpen = card.classList.toggle('is-open');
+              btn.setAttribute('aria-expanded', String(isOpen));
+            });
+          });
+
+          document.getElementById('qa-expand-all').addEventListener('click', () => {
+            inspectorBody.querySelectorAll('.qa-card').forEach((c) => {
+              c.classList.add('is-open');
+              c.querySelector('.qa-question-btn').setAttribute('aria-expanded', 'true');
+            });
+          });
+
+          document.getElementById('qa-collapse-all').addEventListener('click', () => {
+            inspectorBody.querySelectorAll('.qa-card').forEach((c) => {
+              c.classList.remove('is-open');
+              c.querySelector('.qa-question-btn').setAttribute('aria-expanded', 'false');
+            });
+          });
+          return;
+        }
+
+        /* TAB 2: OVERRIDING, OVERLOADING & SUPER DEEP DIVE */
+        if (state.activeDrawerTab === 'oop') {
+          const overridesHTML = doc.overrides.length
+            ? doc.overrides
+                .map(
+                  (ov) => `
+                  <div class="oop-card">
+                    <div class="oop-card-hdr">
+                      <span class="oop-method-title">${ov.name}</span>
+                      <span class="uml-tag tag-overrides">{overrides}</span>
+                    </div>
+                    <div class="sig-compare">
+                      <div class="sig-parent">Parent: ${ov.parentSig}</div>
+                      <div class="sig-child">Child : ${ov.childSig}</div>
+                    </div>
+                    <div style="font-size:12px; color:#334155; line-height:1.5;">${ov.explanation}</div>
+                    <pre class="java-code">${ov.code}</pre>
+                  </div>`
+                )
+                .join('')
+            : `<div class="rationale-box" style="margin-bottom:14px;">This class does not override parent methods. Method overriding is actively demonstrated in <strong>DeliveryOrder</strong> (Level 2) and <strong>PriorityDeliveryOrder</strong> (Level 3).</div>`;
+
+          const overloadsHTML = doc.overloads.length
+            ? doc.overloads
+                .map(
+                  (ol) => `
+                  <div class="oop-card">
+                    <div class="oop-card-hdr">
+                      <span class="oop-method-title">${ol.name}</span>
+                      <span class="uml-tag tag-overloaded">{overloaded}</span>
+                    </div>
+                    <div style="font-size:12px; color:#334155; line-height:1.5;">${ol.explanation}</div>
+                    <pre class="java-code">${ol.code}</pre>
+                  </div>`
+                )
+                .join('')
+            : `<div class="rationale-box" style="margin-bottom:14px;">No overloaded methods in this class in the active version. Overloading is demonstrated in <code>Customer.updateContact()</code>, <code>${state.version === 'v1' ? 'Menu.addItem()' : 'Restaurant.addMenuItem()'}</code>, <code>Order.applyDiscount()</code>, <code>DeliveryOrder.estimateDeliveryTime()</code>, and <code>PriorityDeliveryOrder.calculateTotal()</code>.</div>`;
+
+          const superHTML = doc.superConstructor
+            ? `
+              <div class="super-callout">
+                <h4>1. Constructor Chaining &mdash; <code>super(...)</code></h4>
+                <p style="margin:0; font-size:12px; color:#78350f; line-height:1.5;">${doc.superConstructor}</p>
+              </div>
+              <div class="super-callout">
+                <h4>2. Parent Method Invocation &mdash; <code>super.method()</code></h4>
+                <ul>${doc.superMethods.map((s) => `<li>${s}</li>`).join('')}</ul>
+              </div>`
+            : `<div class="super-callout"><h4><code>super</code> Keyword Usage</h4><p style="margin:0; font-size:12px; color:#78350f; line-height:1.5;">${doc.superNote}</p></div>`;
+
+          inspectorBody.innerHTML = `
+            <div class="viva-section">
+              <h3 class="viva-section-title">How Method Overriding Works (Runtime Polymorphism)</h3>
+              ${overridesHTML}
+            </div>
+            <div class="viva-section">
+              <h3 class="viva-section-title">How Method Overloading Works (Compile-Time Polymorphism)</h3>
+              ${overloadsHTML}
+            </div>
+            <div class="viva-section">
+              <h3 class="viva-section-title"><code>super</code> Keyword Breakdown</h3>
+              ${superHTML}
+            </div>
+          `;
+          return;
+        }
+
+        /* TAB 3: ENCAPSULATION & ACCESS MODIFIERS */
+        if (state.activeDrawerTab === 'encapsulation') {
+          const rows = doc.encapsulation
+            .map(
+              (f) => `
+              <tr>
+                <td><span class="mod-pill ${f.mod === '-' ? 'mod-priv' : 'mod-prot'}">${f.mod === '-' ? '- private' : '# protected'}</span></td>
+                <td class="mono-cell">${f.name}<div style="font-weight:400; color:#64748b; font-size:10.5px;">${escapeHtml(f.type)}</div></td>
+                <td>${f.why}</td>
+                <td><strong>${f.gs}</strong><div style="font-size:11px; color:#475569; margin-top:2px;">${f.rule}</div></td>
+              </tr>`
+            )
+            .join('');
+
+          inspectorBody.innerHTML = `
+            <div class="viva-section">
+              <h3 class="viva-section-title">Attribute Encapsulation &amp; Validation Matrix</h3>
+              <div class="doc-table-wrap">
+                <table class="doc-table">
+                  <thead>
+                    <tr>
+                      <th>Modifier</th>
+                      <th>Attribute &amp; Type</th>
+                      <th>Justification</th>
+                      <th>Getter/Setter &amp; Rule</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>
+            </div>
+            <div class="rationale-box">
+              <strong>Professor Defense Tip:</strong> Point out that immutable IDs (<code>customerId</code>, <code>restaurantId</code>, <code>orderId</code>${state.version === 'v1' ? ', <code>menuId</code>' : ''}) intentionally expose <em>getters only</em>, while mutable numbers (<code>subtotal</code>, <code>deliveryFee</code>, <code>priorityFee</code>, <code>rating</code>) enforce strict range checks inside their setters.
+            </div>
+          `;
+          return;
+        }
+
+        /* TAB 4: ZERO-DEAD-CODE TRACEABILITY */
+        if (state.activeDrawerTab === 'traceability') {
+          const rows = doc.traceability
+            .map(
+              (tr) => `
+              <tr>
+                <td class="mono-cell" style="width:42%;">${escapeHtml(tr.member)}</td>
+                <td>${tr.usedBy}</td>
+              </tr>`
+            )
+            .join('');
+
+          inspectorBody.innerHTML = `
+            <div class="zero-dead-banner">
+              <span><strong>Zero-Dead-Code Audit:</strong> Every attribute and method in <code>${doc.title}</code> has an active caller or subclass consumer.</span>
+              <span class="zero-dead-pill">0% Dead Code</span>
+            </div>
+            <div class="doc-table-wrap">
+              <table class="doc-table">
+                <thead>
+                  <tr>
+                    <th>Class Attribute / Method</th>
+                    <th>Exact Consumer Class(es) &amp; Method(s)</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          `;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         8. EVENT LISTENERS & RESIZE OBSERVER
+         ----------------------------------------------------------------------- */
+      let resizeObserver = null;
+      function observeCards() {
+        if (typeof ResizeObserver === 'undefined') return;
+        if (resizeObserver) resizeObserver.disconnect();
+        resizeObserver = new ResizeObserver(() => requestAnimationFrame(drawConnectors));
+        resizeObserver.observe(canvasEl);
+        canvasEl.querySelectorAll('.uml-card').forEach((card) => resizeObserver.observe(card));
+      }
+
+      // Version switcher tabs
+      document.querySelectorAll('.version-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const v = tab.getAttribute('data-version');
+          if (v !== state.version) {
+            state.version = v;
+            renderDiagram();
+          }
+        });
+      });
+
+      // Highlight filter pills
+      document.querySelectorAll('[data-filter-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyFilter(btn.getAttribute('data-filter-btn'));
+        });
+      });
+
+      // Style toggle (Color-Coded Study vs Classic B&W Print)
+      const styleToggleBtn = document.getElementById('style-toggle-btn');
+      const styleDot = document.getElementById('style-dot');
+      const styleLabel = document.getElementById('style-toggle-label');
+      styleToggleBtn.addEventListener('click', () => {
+        state.classicBW = !state.classicBW;
+        document.body.classList.toggle('classic-bw', state.classicBW);
+        styleToggleBtn.setAttribute('aria-pressed', String(state.classicBW));
+        styleLabel.textContent = state.classicBW ? 'Classic B&W Print Style' : 'Color-Coded Study Style';
+        styleDot.style.background = state.classicBW ? '#111827' : '#4f46e5';
+        styleDot.style.boxShadow = state.classicBW ? '0 0 0 2px #d1d5db' : '0 0 0 2px #e0e7ff';
+        drawConnectors();
+      });
+
+      // Zoom controls
+      document.getElementById('zoom-in-btn').addEventListener('click', () => applyZoom(state.zoom + 0.1));
+      document.getElementById('zoom-out-btn').addEventListener('click', () => applyZoom(state.zoom - 0.1));
+      document.getElementById('zoom-reset-btn').addEventListener('click', () => applyZoom(1));
+
+      // Drawer controls & tabs
+      document.getElementById('inspector-close-btn').addEventListener('click', closeInspector);
+      drawerBackdrop.addEventListener('click', closeInspector);
+      document.querySelectorAll('[data-drawer-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeDrawerTab = btn.getAttribute('data-drawer-tab');
+          renderInspectorTabContent();
+        });
+      });
+
+      // Global Viva Guide Modal
+      function openVivaModal() {
+        vivaModalOverlay.classList.add('is-open');
+      }
+      function closeVivaModal() {
+        vivaModalOverlay.classList.remove('is-open');
+      }
+      document.getElementById('open-viva-guide-btn').addEventListener('click', openVivaModal);
+      document.getElementById('viva-modal-close-btn').addEventListener('click', closeVivaModal);
+      vivaModalOverlay.addEventListener('click', (e) => {
+        if (e.target === vivaModalOverlay) closeVivaModal();
+      });
+
+      // Keyboard Escape closes modal first, then drawer
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (vivaModalOverlay.classList.contains('is-open')) {
+            closeVivaModal();
+          } else if (state.selectedClass) {
+            closeInspector();
+          }
+        }
+      });
+
+      // Print / Save PDF (guarantees crisp unscaled SVG arrows during printing)
+      window.addEventListener('beforeprint', () => {
+        state.savedZoomBeforePrint = state.zoom;
+        state.zoom = 1;
+        zoomWrapperEl.style.transform = 'none';
+        drawConnectors();
+      });
+      window.addEventListener('afterprint', () => {
+        applyZoom(state.savedZoomBeforePrint);
+      });
+      document.getElementById('print-btn').addEventListener('click', () => window.print());
+
+      window.addEventListener('resize', () => requestAnimationFrame(drawConnectors));
+
+      // Boot on DOM ready
+      window.addEventListener('load', () => {
+        renderDiagram();
+      });
+    })();
+  </script>
+</body>
+</html>
